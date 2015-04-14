@@ -1,22 +1,22 @@
-Here is the full list of all features node-webkit supports, if you're still wondering whether to choose node-webkit or something else for your development, you can read patiently and make a good decision :)
+nw.js 에 대한 모든 기능들에 대한 설명입니다. 당신이 아직도 어떤 방향으로 개발해야 할 지 고민한다면 여기를 읽고 고민을 해소하시기 바랍니다. :)
 
-_PAGE NOT DONE YET_
+_아직 미완성입니다._
 
-* Complete support of running node.js in browser
-* Easy to use
-* Native UI library
-* Frameless window
-* Packaging and distribution
-* Compatible with npm
-* Debugger support
-* Rich documentation
-* Kiosk mode
-* File dialogs
-* Media
-* Very good HTML5 support
+* node.js를 이용한 브라우저 기능을 완벽 지원
+* 쉬운 사용
+* 네이티브 UI 라이브러리
+* 테두리 없는 창
+* 패키지 및 배포 가능
+* npm 지원
+* 디버거 지원
+* 풍부한 문서
+* 키오스크 모드
+* 파일 대화상자
+* 미디어 지원
+* HTML5 지원
  * Web Components
- * Drag & Drop
- * Data persistent
+ * 드래그 앤 드롭
+ * 영구적 데이터 보관
  * WebGL
  * WebRTC
  * datalist
