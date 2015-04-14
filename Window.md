@@ -1,58 +1,58 @@
-_Window API requires node-webkit >= v0.3.0_
+_Window API 기능은 node-webkit v0.3.0 이상이 필요합니다._
 
-`Window` is a wrapper of DOM's `window` object, it has extended operations and can receive various window events.
+`Window` 객체는 DOM의 `window` 객체를 대체합니다. 이 객체를 통해 확장하거나 window 이벤트를 제공받을 수 있습니다.
 
-Every `Window` is an instance of [EventEmitter](http://nodejs.org/api/events.html#events_class_events_eventemitter) object, and you're able to use `Window.on(...)` to respond to native window's events.
+모든 `Window` 객체는 [EventEmitter](http://nodejs.org/api/events.html#events_class_events_eventemitter) 클래스에 상속되어 `Window.on(...)` 메소드를 통하여 네이티브 윈도우 이벤트를 응답받을 수 있습니다.
 
-## Synopsis
+## 시놉시스
 
 ```javascript
-// Load native UI library
-var gui = require('nw.gui'); //or global.window.nwDispatcher.requireNwGui() (see https://github.com/rogerwang/node-webkit/issues/707)
+// native UI library 를 불러옵니다.
+var gui = require('nw.gui'); //또는 global.window.nwDispatcher.requireNwGui() (see https://github.com/rogerwang/node-webkit/issues/707)
 
-// Get the current window
+// 현재 윈도우 객체를 받습니다.
 var win = gui.Window.get();
 
-// Listen to the minimize event
+// 윈도우 최소화 이벤트를 받습니다.
 win.on('minimize', function() {
   console.log('Window is minimized');
 });
 
-// Minimize the window
+// 윈도우를 최소화합니다.
 win.minimize();
 
-// Unlisten the minimize event
+// 최소화 이벤트를 끊습니다.
 win.removeAllListeners('minimize');
 
-// Create a new window and get it
+// 새 윈도우를 받은 후 윈도우 객체를 받습니다.
 var new_win = gui.Window.open('https://github.com');
 
-// And listen to new window's focus event
+// 윈도우의 `focus` 이벤트를 받습니다.
 new_win.on('focus', function() {
   console.log('New window is focused');
 });
 
 ```
 
-## Reference
+## 레퍼런스
 
 ### get([window_object])
 
-If `window_object` is not specifed, then return current window's `Window` object, otherwise return `window_object`'s `Window` object.
+`window_object`를 지정하지 않으면 현재 윈도우의 `Window` 객체를 받으며, 그 외에는 `window_object`의 `Window` 객체를 받습니다.
 
 ```javascript
-// Get the current window
+// 현재 윈도우 객체를 받습니다.
 var win = gui.Window.get();
 
-// Create a new window and get it
+// 새 윈도우를 만들고 윈도우 객체를 받습니다.
 var new_win = gui.Window.open('https://github.com');
 ```
 
 ### open(url[, options])
 
-Open a new window and load `url` in it, you can specify extra `options` with the window. All window subfields in [[Manifest format]] can be used. Since v0.4.0, a boolean field `new-instance` can be used to start a new Node instance (webkit process). Since v0.9.0 and 0.8.5, `inject-js-start` and `inject-js-end` field can be used to inject a javascript file, see [[Manifest format]] .
+`url` 인터넷 주소를 통한 새 창을 생성하여 불러옵니다. 여기서 두번째 인자인 `options`을 지정할 수 있는데, 모든 윈도우의 하위 필드는 [매니페스트 형식](Manifest-format)을 따릅니다. v0.4.0 부터는 하위 필드에 `new-instance` 부울 인자를 지정할 수 있고, 지정하면 새 인스턴스가 생성됩니다. 그리고 v0.9.0 과 0.8.5 에서는 `inject-js-start` 와 `inject-js-end` 필드를 통해 자바스크립트 파일을 주입할 수 있습니다. [매니페스트 형식](Manifest-format)을 참조하세요. 
 
-Since v0.7.3 the opened window is not focused by default. It's a result of unifying behavior across platforms. If you want it to be focused by default, you can set `focus` to `true` in `options`.
+v0.7.3 부터는 윈도우가 열릴 경우 포커스되지 않는 상태가 기본값입니다. 이는 각 플랫폼에 예기치 않은 상황에 대비하기 위한 것입니다. 만약 포커스된 상태를 원한다면 `options` 필드상 `focus` 필드에 `true` 를 주면 됩니다. 
 
 ```javascript
 var win = gui.Window.open('https://github.com', {
@@ -64,87 +64,89 @@ var win = gui.Window.open('https://github.com', {
 
 ### Window.window
 
-**Get** DOM's `window` object in the native window.
+네이티브 윈도우 객체로부터 DOM의 `window` 객체를 **받습**니다.
 
 ### Window.x/Window.y
 
-**Get** or **Set** left/top offset from window to screen.
+화면의 가로/세로 위치를 **받거나 설정**합니다.
 
 ### Window.width/Window.height
 
-**Get** or **Set** window's size.
+윈도우 크기를 **받거나 설정**합니다.
 
 ### Window.title
 
-**Get** or **Set** window's title.
+윈도우 제목 표시줄에 있는 제목을 **받거나 설정**합니다.
 
 ### Window.menu
-**Get** or **Set** window's menubar. Set with a Menu with type `menubar`. See [[Menu]].
+윈도우 메뉴바를 **받거나 설정**합니다. 메뉴바를 설정하는 방법은 [메뉴](Menu) 기능을 참조하세요.
 
 ### Window.isFullscreen
 
-_since v0.3.5_
+_v0.3.5 부터 지원_
 
-**Get** or **Set** whether we're in fullscreen mode.
+풀스크린 여부를 **받거나 설정**합니다.
 
 ### Window.isTransparent  
-_since v0.11.2_  
-**Get** whether transparency is turned on
+_v0.11.2 부터 지원_  
+
+창의 투명 여부를 **받습니다**.
 
 ### Window.isKioskMode
 
 _since v0.3.5_
 
-**Get** or **Set** whether we're in kiosk mode.
+키오스크 모드 활성화 여부를 **받거나 설정**합니다.
 
 ### Window.zoomLevel
 _since v0.4.1_
 
-**Get** or **Set** the page zoom. `0` for normal size; positive value for zooming in; negative value for zooming out.
+확대 비율을 **받거나 설정**합니다. `0`은 기본 비율이며, 양수를 통해 확대 비율, 음수를 통해 축소 비율을 설정할 수 있습니다.
 
 ### Window.moveTo(x, y)
 
-Moves a window's left and top edge to the specified coordinates.
+지정된 윈도우의 가로와 세로 위치를 스크린 기준에서 이동합니다.
 
 ### Window.moveBy(x, y)
 
-Moves a window a specified number of pixels relative to its current coordinates.
+지정된 윈도우의 가로와 세로 위치를 기존 위치 기준에서 이동합니다.
 
 ### Window.resizeTo(width, height)
 
-Resizes a window to the specified `width` and `height`.
+지정된 윈도우의 가로와 세로 크기를 스크린 기준에서 변경합니다.
 
 ### Window.resizeBy(width, height)
 
-Resizes a window by the specified amount.
+지정된 윈도우의 가로와 세로 크기를 기존 크기에서 변경합니다.
 
 ### Window.focus()
 
-Focus on the window.
+윈도우를 최상위로 보이게 합니다.
 
 ### Window.blur()
 
-Move focus away. Usually it will move focus to other windows of your app, since on some platforms there is no concept of blur.
+윈도우를 뒤로 뺍니다. 이는 다른 윈도우 포커스를 부여할 때 유용합니다. 몇몇 플랫폼은 이 개념이 없을 수 있습니다.
 
 ### Window.show()
 
-Show the window if it's not shown, `show` will not focus on the window on some platforms, so you need to call `focus` if you want to.
+윈도우가 보이지 않을 경우 보이게 합니다. 몇몇 플랫폼에서 포커스되지 않으면 보이게 할 수 없으므로 `focus` 먼저 실행하는 것이 좋습니다. 
 
-`show(false)` has the same effect with `hide()`.
+`show(false)` 이렇게 호출하면 `hide()` 메소드와 동일한 효과가 나타납니다.
 
 ### Window.hide()
 
 Hide the window. Users will not be able to find the window if it's hidden.
+윈도우를 숨깁니다. 사용자는 해당 윈도우 화면을 찾을 수 없습니다.
 
 ### Window.close([force])
 
-Close current window, you can catch the `close` event to prevent the closing. If `force` is specified and equals to `true`, then the `close` event will be ignored.
+현재 윈도우를 닫습니다. 이 때, `Window` 객체의 `close` 이벤트를 통해 막을 수 있습니다. 단, `force` 가 `true`일 경우 이벤트 호출 없이 닫게 됩니다.
 
-Usually you would like to listen to the `close` event and do some shutdown work and then do a `close(true)` to really close the window.
+`close` 를 그냥 호출하여 정말로 닫을 것인지 묻고, `close(true)` 를 호출하여 정말로 닫도록 하는 방식에 유용합니다.
 
 ```javascript
 win.on('close', function() {
-  this.hide(); // Pretend to be closed already
+  this.hide(); // 이미 닫았다는 효과를 부여
   console.log("We're closing...");
   this.close(true);
 });
@@ -154,35 +156,36 @@ win.close();
 
 ### Window.reload()
 
-_Requires node-webkit >= v0.3.5_
+_node-webkit v0.3.5 부터 지원_
 
-Reloads the current window.
+현재 윈도우를 새로고칩니다.
 
 ### Window.reloadDev()
-_since version 0.4.0_  
-Reloads the current page by starting a new renderer process from scratch. This is the same as pressing the "reload" button in the right side of the toolbar.
+_0.4.0 부터 지원_  
+현재 페이지를 새로운 렌더러 프로세스로 활성화하여 새로고칩니다. 툴바 상단 오른쪽의 새로고침 버튼 역할과 동일합니다.
 
 ### Window.reloadIgnoringCache()
 
-_Requires node-webkit >= v0.3.5_
+node-webkit v0.3.5 부터 지원_
 
-Like reload(), but don't use caches (aka "shift-reload").
+일반 새로고침과는 달리 캐시를 사용하지 않습니다. ("shift-reload" 로 알려짐).
 
 ### Window.maximize()
 
-Maximize the window on GTK and Windows, zoom the window on Mac OS X.
+윈도우와 GTK 에서는 최대화 역할을 수행하고, Mac OS X 에서는 윈도우를 확대합니다.
 
 ### Window.unmaximize()
 
-Unmaximize the window, e.g. the reverse of `maximize()`.
+최대화한 윈도우를 초기상태로 되돌립니다.
 
 ### Window.minimize()
 
-Minimize the window to task bar on Windows, iconify the window on GTK, and miniaturize the window on Mac OS X.
+보통 최소화와 동일합니다. Mac OS X 는 보통 지니 램프 애니메이션으로 최소화하는 효과를 가질 겁니다.
 
 ### Window.restore()
 
 Restore window to previous state after the window is minimized, e.g. the reverse of `minimize()`. It's not named `unminimize` since `restore` is already used commonly on Window.
+
 
 ### Window.enterFullscreen()
 
