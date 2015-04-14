@@ -177,4 +177,4 @@ nw path_to_app.nw
 
 [문제해결](Troubleshooting) 란에서 일반적으로 발생하는 문제를 해결할 수 있습니다.
 
-다시 [Wiki](https://github.com/nwjs/nw.js/wiki) 로 돌아가서 더 많은 것들을 경험하세요.
+다시 [Wiki](https://github.com/composite/nw.js/wiki) 로 돌아가서 더 많은 것들을 경험하세요.
