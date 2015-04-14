@@ -1,5 +1,8 @@
 nw.js 백과사전입니다. 많은 이들이 이 문서를 읽지 않겠지만 어느정도 읽어보시는 걸 추천합니다. 궁금한 사항의 답변들이 여기 나올 테니까요.
 
+This wiki is for help to using nw.js for Korean users/developers.
+[click here to visit original nw.js wiki](https://github.com/nwjs/nw.js/wiki).
+
 ## 사용자 코너
 
 
