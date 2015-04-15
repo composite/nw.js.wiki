@@ -1,88 +1,90 @@
-## Quick start
+## 빠른 배포
 
-Just put the files along with NW files in the same directory and then ship them to your users.  
-nw.exe and package.json should be in the same directory.  
+그냥 `nw` 실행 파일과 `.nw` 확장자를 가진 압축 파일을 같은 폴더 내에 배치한 다음 배포하면 됩니다.
 
-On OSX it's different: put the tree of your app in a directory named `nwjs.app/Contents/Resources/app.nw`.
+단, 맥은 틀립니다. 배포할 `.nw` 앱을 다음과 같이 넣고 이런 경로로 배치하면 됩니다.
+`nwjs.app/Contents/Resources/app.nw`
 
-For more info and other ways of packaging, please read on.
+다른 방법으로 패키지를 만들려면 아래를 읽으세요.
 
-## Preparing extra files
+## 추가 파일 준비
 
 The following sub-directories can be put in application's root directory:
+다음 하위 폴더를 앱 디렉터리에 첨부할 수 있습니다.
 
-* **node_modules** - any Node modules you want to deploy with your application
-* **plugins** - NPAPI plugin files
+* **node_modules** - 당신의 앱에 사용할 node.js 모듈 폴더
+* **plugins** - NPAPI 플러그인들
 
-You don't need to ship the `nwsnapshot` file in the downloaded zip.
+`nwjc` 는 따로 배포할 필요 없습니다.
 
-**Caution**: do not assume your `node_modules` that target one platform work _as is_ in all platforms. For instance `node-email-templates` has specific Windows & Mac os x `npm install` commands. Besides, it requires python to install properly, which is not installed by default on Windows.
+**주의사항**: `node_module` 에 들어간 node.js 모듈이 지원하는 플랫폼을 반드시 체크하세요. 예를 들면, `node-email-templates` 를 윈도우나 맥에서 `npm install` 을 통해 설치했다면, 파이썬이 해당 플랫폼에 설치되어 있는지 확인해야 합니다. 파이썬은 윈도우에 기본 설치되어 있지 않습니다. 특히 네이티브 모듈이 들어간 경우 (예:`socket.io`)는 각 플랫폼별로 가지고 있어야 합니다.
 
-As a rule of thumb `npm install` your `package.json` on each platform you target to ensure everything works as expected.
+`npm install` 을 통해 설치하고 정의한 `package.json` 파일에서 정해진 플랫폼을 확인하고 정확하게 돌아가는 지 확인할 필요가 있습니다.
 
-## Step 1: Make a package
+## 과정 1: 패키지 만들기
 
-_Since our package system is similar to [LÖVE](https://love2d.org), following guides are modified from its [Wiki](https://love2d.org/wiki/Game_Distribution)._
+_패키지 시스템은 [LÖVE](https://love2d.org) 와 비슷한 방법을 따릅니다. 해당 [Wiki](https://love2d.org/wiki/Game_Distribution) 에 있는 방법을 이 앱에 맞춰 가이드를 제시합니다._
 
-An app's package is a zip archive with `.nw` as extension. Three caveats:
+앱을 패키지하기 위해 `.nw` 파일로 zip 압축 시 다음 3가지 사항이 지켜져야 합니다.
 
-* There must be a `package.json` file that describes the package, see [[Manifest format]].
-* The `package.json` file must be at the root of the archive. 
-* In the `.nw`, the file and directory path names are case sensitive. This can be puzzling for Windows and Mac OS X users, whose filesystem is case insensitive, and whose apps may work when unzipped but not when packaged.
+* 반드시 `package.json` 파일이 있고 정의되어야 합니다. [매니페스트 형식](Manifest-format)을 참고하세요.
+* `package.json` 파일은 반드시 앱 최상위 폴더에 위치되어야 합니다. 
+* 파일 속 모든 파일 및 폴더는 대소문자를 구분합니다. 윈도우 이용자에게는 해당사항이 없으나, 맥 또는 리눅스는 대소문자를 구분하기 때문에 앱 안에서 지정된 경로가 정확하게 위치하고 가리키는지 확인해야 합니다.
 
-Here's how to proceed to generate a working `.nw` file:
+이제 이렇게 만들어진 `.nw` 파일을 실행 파일로 만들어 보겠습니다.
 
-### Windows 
+### 윈도우즈
 
-1. Create a zip file (this is built into XP, Vista and 7) 
-2. Copy all of your files into the zip file, retaining directory structure and making sure that the `package.json` file is in the root directory (if you make a zip file containing a folder with your stuff in it, then it's not going to work) 
-3. Rename the file extension from `.zip` to `.nw`. By default, file extensions may be hidden. You need to (press `alt`), go to folder options and uncheck "Hide extensions for known file types" to be able to rename the zip. 
+1. zip 파일을 만듭니다. (윈도우 XP 이상은 내장되어 있습니다.)
+2. 앱에 필요한 모든 파일을 zip 파일 속에 넣고, 특히 `package.json` 파일은 앱의 최상위 폴더에 위치했는지 확인하시기 바랍니다. 그렇지 않을경우 앱이 동작하지 않습니다.
+3. zip 파일을 `.nw` 확장자로 변경합니다. 컴퓨터에 따라 zip 파일 확장자가 숨겨질 수 있습니다. 이 경우에는 폴더 옵션에 "보기" 탭에 "알려진 파일 형식의 확장자 숨기기" 를 체크 해제하시기 바랍니다.
 
-### Linux / OS X 
+### 리눅스 및 맥
 
-From the command line: 
+터미널을 활용합니다. 
 
-1. Go to your project directory a la `cd ~/Projects/my_app`
-2. Run `zip -r ../${PWD##*/}.nw *`
-3. Your fully-prepared `.nw` file shall be located right outside of your project directory 
-4. Cake!
+1. 앱 디렉토리로 이동합니다. `cd ~/Projects/my_app`
+2. 압축 명령어를 실행합니다. `zip -r ../${PWD##*/}.nw *`
+3. 압축한 `.nw` 확장자를 가진 파일을 별도의 폴더로 끄집어 냅니다.
+4. 참 쉽죠?
 
-## Step 2a: Put your app with nw executable
+## 과정 2a: nw 실행 파일과 같이 앱 파일 놓기
 
-* You can zip your files and name it `package.nw` and place it in the same directory with nw executable.
-* Or you can just put files of node-webkit in the same directory with your package.json and then distribute the tree. When nw executable is started it will look for package.json in the same directory. (on OSX it's the same level directory with `node-webkit.app`). **This is the recommended way if the size of your files are big.**
-* [nodebob](https://github.com/geo8bit/nodebob) is a build tool for node-webkit that automates a release of your node-webkit application in windows environment. Currently in v0.1, written in windows batch script.
-* [node-webkit-builder](https://github.com/mllrsohn/node-webkit-builder) & [grunt-node-webkit-builder](https://github.com/mllrsohn/grunt-node-webkit-builder) Let's you build your node-webkit apps for mac, win and linux with grunt. They will download the prebuilt binaries for a specific version, unpacks it, creates a release folder, creates the app.nw file for a specified directory and copies the app.nw file to where it belongs
-* [Nuwk!](http://codeb.it/nuwk/) Nuwk! makes it easy to create Mac Applications based on node-webkit, simplifying testing and building procedures. It takes care of creating the executable, attaching the app icon and configuring the plist file accordingly. (very alpha stage)
-* [generator-node-webkit](https://www.npmjs.org/package/generator-node-webkit) is a yeoman generator to develop node-webkit applications and create packages for mac, linux and win.
-* [lein-node-webkit-builder](https://github.com/wilkerlucio/lein-node-webkit-build) It's similar to `grunt-node-webkit-builder`, will download the binaries automatically and let you build on multi-platforms, but it runs as a [Leiningen](http://leiningen.org/) plugin, more suitable for people working with [ClojureScript](https://github.com/clojure/clojurescript).
-* [Web2Executable](https://github.com/jyapayne/Web2Executable) It's a full, cross-platform, opensource GUI packaging app that makes a single binary out of the web app, ready to use out of the box. It massively simplifies packaging apps and works with the Phaser game library. Works on Mac OSX, Linux and Windows using Pyside. It's in beta, so feedback and contributors are very welcome.
-* [nwjs-shell-builder](https://github.com/Gisto/nwjs-shell-builder) - nwjs shell script builder for nwjs (node-webkit) applications. This script can be easily integrated into your build process, it will download nwjs 32/64bit for Linux, Windows and OSX and build packages for all 3 platforms from given source directory.
+* `package.nw` 파일로 변경한 다음 `nw` 실행 파일과 같은 곳에 옮길 수 있습니다.
+* 아니면 실행 파일이 있는 폴더에 그냥 `package.json` 파일을 넣고 그 기준으로 앱을 통째로 위치시킬 수도 있습니다. 기본적으로 `nw` 실행 파일은 그냥 실행 시 같은 폴더 내에 있는 `package.json` 을 먼저 찾습니다.(맥에서는 `node-webkit.app` 패키지 안에 있는 최상위 폴더 넣어도 같은 효과입니다.) **이런 방법은 앱의 크기가 너무 클 때 추천하는 방법입니다.**
+* [nodebob](https://github.com/geo8bit/nodebob) 을 통해 윈도우 환경에서 nw.js 앱 빌드를 자동화할 수 있습니다. 현재 버전은 0.1 이며, 윈도우 배치 스크립트 기반입니다.
+* [node-webkit-builder](https://github.com/mllrsohn/node-webkit-builder) & [grunt-node-webkit-builder](https://github.com/mllrsohn/grunt-node-webkit-builder) 같은 nw.js 빌드 모듈을 사용하여 `grunt` 를 통해 크로스 플랫폼으로 앱을 배포하는 과정을 자동화할 수 있습니다. 이 모듈은 자동으로 빌드된 nw.js 바이너리를 먼저 받은 후, 압축을 풀어 배포할 폴더에 압축을 푼 후, 앱 폴더를 `app.nw` 으로 자동 압축을 걸어 배포할 폴더에 실행 파일과 같이 배치하게 될 것입니다.
+* [Nuwk!](http://codeb.it/nuwk/) Nuwk! 모듈은 맥에서 nw.js 앱을 빌드하는 nw.js 기반의 손쉬운 환경을 제공합니다. 테스트와 빌드 과정을 단순화하고, 실행 패키지를 만들고, 아이콘을 첨부하여 앱을 배포하는 과정을 도와줄 겁니다. (아직 알파 단계입니다.)
+* [generator-node-webkit](https://www.npmjs.org/package/generator-node-webkit) 모듈은 `yeoman` 을 이용하여 크로스 플랫폼으로 패키징을 도와주는 모듈입니다.
+* [lein-node-webkit-builder](https://github.com/wilkerlucio/lein-node-webkit-build) 모듈은 `grunt-node-webkit-builder` 모듈과 비슷하지만, nw.js 바이너리를 자동으로 다운받고, 멀티 플랫폼으로 빌드하는 과정을 도와줄 것입니다. 하지만 이는 [Leiningen](http://leiningen.org/) 플러그인이 필요하며, [ClojureScript](https://github.com/clojure/clojurescript) 를 이용한 스크립팅에 최적화되어 있습니다.
+* [Web2Executable](https://github.com/jyapayne/Web2Executable) 프로그램은 크로스 플랫폼으로 제공하는 오픈소스 GUI 앱 패키지 매니저입니다. 웹 앱을 단일 파일로 만들어 배포할 수 있도록 도와주고, 단순화할 수 있습니다. 맥과 리눅스는 기본적으로 동작하지만 윈도우는 [Pyside](https://pypi.python.org/pypi/PySide)가 필요합니다. 아직은 베타이기 때문에 참여와 피드백을 열렬히 환영하고 있습니다.
+* [nwjs-shell-builder](https://github.com/Gisto/nwjs-shell-builder) - nwjs 쉘 스크립트 기반 빌드 툴입니다. 이 스크립트는 빌드 과정을 생성하고, 각 플랫폼별 nw.js 바이너리를 소스 폴더에 다운받아 크로스 플랫폼 배포를 도와줍니다.
 
-## Step 2b: Alternative way - Making an executable file out of a .nw file 
+## 과정 2b: 또다른 방법 - .nw 파일 외의 방법으로 실행 파일 만들기
 
-Many people are (understandably) concerned about what end-users need to do in order to run an app. If users receive a `.nw` alone, they will naturally need `node-webkit` installed (or at least unzipped) in order to run it. But, with `node-webkit`, you can merge the `.nw` file with the `node-webkit` executable. 
+많은 사람들이 최종 사용자에게 앱을 쉽게 실행하는 데 집중하고 있을 겁니다. 이해합니다. 사용자에게 `.nw` 파일만 딸랑 던지면 아무래도 사용자에겐 `nw.js` 런타임이 압축 푼 상태로 필요하겠죠. 하지만 `nw.js` 파일에 앱 `.nw` 파일을 합쳐서 실행 파일을 만드는 방법이 있습니다.
 
-In general, it's recommended to offer a `.nw` for download, and optionally "merged" versions for the platforms where this makes things simpler. 
+일반적으로 `.nw` 파일을 제공하고, 선택사항으로 합쳐진 실행 파일을 각 플랫폼에 제공하는 것이 간편합니다.
 
-Two things should be noted: 
+아래 두가지 사항을 반드시 체크하세요.
 
-* The end result will not be a single executable, you must also include some DLLs in your zip-file. 
-* The resulting executable from the merge will still be readable by archiving software, such as WinZip.
+* 최종 실행 파일은 단일 실행 파일이 될 수 없습니다. 반드시 함께 있는 DLL 파일을 같이 배포해야 합니다.
+* 합쳐진다 해도 여전히 앱 내용을 `WinZip` 같은 압축 관리 프로그램으로 볼 수 있습니다.
 
-### Windows 
+### 윈도우즈
 
-Here's how to do it on Windows. In a console, type this: 
+윈도우 명령 프롬프트에서 이 명령어를 사용하면 됩니다: 
 
     copy /b nw.exe+app.nw app.exe 
 
 Then, all you have to do is zip app.exe and required DLLs, and distribute them. Yes; this does mean that the app will have a private copy of `node-webkit`, but there's nothing wrong with that. It also means that you will have to create one package for each platform you would like to support, or simply offer the `.nw` alone for the other platforms. 
+그리고 app.exe 과 필요한 DLL 파일을 압축하여 배포하면 됩니다. 예. 이렇게 하면 `nw.js` 의 독잔적 배포가 되겠죠. 하지만 그건 상관하지 않습니다. 이렇게 한다는 것은 각 플랫폼에 하나의 패키지를 배포하거나, 간단하게 `.nw` 파일만 딸랑 배포할 수 있으니까요.
 
-And please also note that the `nw.pak` must also be distributed along with the `app.exe`.
+그리고 반드시 `nw.pak` 파일이 `app.exe` 파일과 같이 배포되어야 합니다.
 
-**Important note**: if you are using native modules, your `.exe` file shall be named `nw.exe` as detailed in [Using Node modules](https://github.com/rogerwang/node-webkit/wiki/Using-Node-modules). Additional information is available at [#199](https://github.com/rogerwang/node-webkit/issues/199).
+**중요 사항**: 만약 네이티브 모듈을 사용한다면 배포한 `.exe` 파일이 반드시 `nw.exe` 파일이어야 합니다. 이는 [node.js 모듈 사용](https://github.com/rogerwang/node-webkit/wiki/Using-Node-modules)에 기재되어 있습니다. 자세한 사항은 이슈 [#199](https://github.com/rogerwang/node-webkit/issues/199) 를 참조하세요.
 
-### Linux 
+### 리눅스 
 
 On Linux, it's similar: 
 
