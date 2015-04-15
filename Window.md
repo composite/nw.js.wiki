@@ -204,7 +204,7 @@ _node-webkit v0.3.5 부터 지원_
 
 _node-webkit v0.3.1 부터 지원_
 
-키오스크 모드로 들어갑니다. 키오스크 모드에 들어가게 되면, 풀스크린 상태로 들어가게 되며, 사용자는 앱에서 못 빠져나가게 되비다. 사용자가 빠져나가게 하려면 앱에서 키오스크모드를 빠져나가게 해야 합니다. 이는 프리젠테이션이나 게임 앱에 유용합니다.
+키오스크 모드로 들어갑니다. 키오스크 모드에 들어가게 되면, 풀스크린 상태로 들어가게 되며, 사용자는 앱에서 못 빠져나가게 됩니다. 사용자가 빠져나가게 하려면 앱에서 키오스크모드를 빠져나가게 해야 합니다. 이는 프리젠테이션이나 게임 앱에 유용합니다.
 
 ### Window.leaveKioskMode()
 
@@ -225,7 +225,6 @@ _v0.11.2 부터 지원_
 
 ### Window.showDevTools([id | iframe, headless])
 
-Open the devtools to inspect the window.
 해당 창의 개발자 도구를 활성화합니다.
 
 `id` 인자는 0.6.0부터 지원하는데, `iframe` 요소의 `id`이여야 합니다. 이를 지정하게 되면 해당 iframe 내에서만 개발자 도구가 활성화하게 됩니다. `id` 가 빈 문자열이면 당연히 활성화되지 않습니다. 
@@ -272,7 +271,6 @@ _node-webkit v0.3.4 이상 지원_
 
 _v0.11.3 부터 지원_
 
-For platforms that support multiple workspaces (currently Mac OS X and Linux), this allows node-webkit windows to be visible on all workspaces simultaneously.
 다중 작업화면 (현재 Linux와 Mac OS X 지원. *역주: Windows 는 10 부터 지원할 듯*)을 활성화하며 모든 워크스페이스에 nw.js 윈도우를 보이도록 합니다.
 
 예제는 다음 링크를 참고하세요. [visible_on_all_workspaces manual test](https://github.com/rogerwang/node-webkit/tree/0d9a0319b49c665c88d69ee6b1093bb1ff8f4915/tests/manual_tests/visible_on_all_workspaces).
@@ -322,7 +320,7 @@ _v0.9.3부터 지원_
 
 여기서부터 `datatype` 속성을 `config_object` 인자로 정의하여 이미지 데이터 방식을 설정할 수 있습니다.
 
-객체의 쓰임세는 이렇습니다: 
+객체의 쓰임새는 이렇습니다: 
 ```js
 { 
  format : "[jpeg|png]", 
