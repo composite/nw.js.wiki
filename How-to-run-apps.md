@@ -1,4 +1,4 @@
-저희 패키지 시스템은 [LÖVE](https://love2d.org) 와 비슷합니다. (역자 주: LUA 언어 기반 2D 게임 개발 플랫폼) 여기서 제공된 [Wiki](https://love2d.org/wiki/Getting_Started) 링크의 가이드를 수정하여 안내합니다.
+저희 패키지 시스템은 [LÖVE](https://love2d.org) 와 비슷합니다. (역자 주: LUA 언어 기반 2D 게임 개발 프레임워크) 여기서 제공된 [Wiki](https://love2d.org/wiki/Getting_Started) 링크의 가이드를 수정하여 안내합니다.
 
 `nw.js` 는 2가지 방법으로 앱을 실행합니다: 
 
