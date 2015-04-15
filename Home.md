@@ -10,8 +10,8 @@ This wiki is for help to using nw.js for Korean users/developers.
 * [기능 목록](wiki/Features-list)
 * [nw.js 시작하기](wiki/Getting-Started-with-nw.js)
 * [nw.js 튜토리얼](wiki/Tutorials-on-nw.js)
-* [윈도우 띄우는 방법](wiki/Window) *여기까지 완료*
-* [앱 실행하는 방법](wiki/How-to-run-apps)
+* [윈도우 띄우는 방법](wiki/Window)
+* [앱 실행하는 방법](wiki/How-to-run-apps) *여기까지 완료*
 * [패키징하고 배포하기](wiki/How-to-package-and-distribute-your-apps)
 * [node.js 모듈 사용](wiki/Using-Node-modules)
 * [Javascript 컨텍스트와 비교](wiki/Differences-of-JavaScript-contexts)
@@ -34,14 +34,14 @@ This wiki is for help to using nw.js for Korean users/developers.
 * [테두리 없는 윈도우 및 드래그 영역](wiki/Frameless-window)
 * [키오스크 모드](wiki/The-Kiosk-mode)
 * [파일 대화상자](wiki/File-dialogs)
-* [video 및 audio 태그로 미디어 재생](wiki/Using-MP3-&-MP4-(H.264)-using-the--video--&--audio--tags.)
+* [video 및 audio 태그로 MP3 및 H264 형식 미디어 재생](wiki/Using-MP3-&-MP4-(H.264)-using-the--video--&--audio--tags.)
 * [타사 브라우저 플러그인](wiki/Third-party-browser-plugins)
 * [윈도우의 WebGL 지원](wiki/WebGL-support-on-Windows)
 * [nw.js 에서 node.js 의 서버단 실행하기](wiki/About-node.js-server-side-script-in-nw.js) — nw.js 에서 `express` 사용이 궁금하십니까?
 * [앱에서 nw.js 버전 구하기](wiki/Get-version-of-nw.js-in-app)
 * [객체명 충돌을 막기 위한 require() 사용하기 (예:RequireJS)](wiki/faq-name-conflict)
 * [V8 스냅샷으로 자바스크립트 코드 보호하기](wiki/Protect-JavaScript-source-code-with-v8-snapshot)
-* [libudev.so.0 파일 장애 해결](wiki/The-solution-of-lacking-libudev.so.0)
+* [libudev.so.0 파일 누락 해결](wiki/The-solution-of-lacking-libudev.so.0)
 * [아이콘](wiki/Icons)
 * [쉘 명령](wiki/Shell) — nw.js 에서 명령을 통한 파일을 실행 방법입니다.
 * [개발자 도구 격리 기능](wiki/Devtools-jail-feature) — IDE 개발자를 위한 기능.
