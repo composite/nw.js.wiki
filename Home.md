@@ -10,7 +10,7 @@ This wiki is for help to using nw.js for Korean users/developers.
 * [기능 목록](wiki/Features-list)
 * [nw.js 시작하기](wiki/Getting-Started-with-nw.js)
 * [nw.js 튜토리얼](wiki/Tutorials-on-nw.js)
-* [윈도우 띄우는 방법](wiki/Window)
+* [윈도우 띄우는 방법](wiki/Window) *여기까지 완료*
 * [앱 실행하는 방법](wiki/How-to-run-apps)
 * [패키징하고 배포하기](wiki/How-to-package-and-distribute-your-apps)
 * [node.js 모듈 사용](wiki/Using-Node-modules)
@@ -44,7 +44,7 @@ This wiki is for help to using nw.js for Korean users/developers.
 * [libudev.so.0 파일 장애 해결](wiki/The-solution-of-lacking-libudev.so.0)
 * [아이콘](wiki/Icons)
 * [쉘 명령](wiki/Shell) — nw.js 에서 명령을 통한 파일을 실행 방법입니다.
-* [개발자 도구 묶기 기능](wiki/Devtools-jail-feature) — IDE 개발자를 위한 기능.
+* [개발자 도구 격리 기능](wiki/Devtools-jail-feature) — IDE 개발자를 위한 기능.
 * [크로스 플랫폼을 위한 자동 빌드 스크립트](wiki/Application-auto-building-scripts-for-Linux-Windows-and-OSX)
 * [인자와 함께 파일 다루기](wiki/Handling-files-and-arguments)
 * [nw.js 변경 시 실시간 반영하기](wiki/Livereload-nw.js-on-changes)
