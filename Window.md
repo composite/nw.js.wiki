@@ -287,7 +287,7 @@ _v0.11.3 부터 지원_
 
 ### Window.setPosition(String position)
 
-윈도우 위치명을 설정하여 윈도우 위치를 변경합니다. 현재 모든 플랫폼에서는 `center` 가 지원되며, 정 가운데로 윈도우가 띄워지비다.
+윈도우 위치명을 설정하여 윈도우 위치를 변경합니다. 현재 모든 플랫폼에서는 `center` 가 지원되며, 정 가운데로 윈도우가 띄워집니다.
 
 ### Window.setShowInTaskbar(Boolean show)
 _v0.9.2 부터 지원_  
@@ -346,36 +346,39 @@ win.capturePage(function(buffer){
 }, { format : 'png', datatype : 'buffer'} );
 ```
 ### setProgressBar(progress)
-_since v0.10.2_  
-valid values are 0 to 1 <br>
-val < 0 means remove the progress bar <br>
-val > 1 means indeterminate <br>
-on linux, only Ubuntu is supported, you'll need to specify the application `.desktop` file through `NW_DESKTOP` env. if `NW_DESKTOP` env variable is not found, it will assume `nw.desktop`
+_v0.10.2 부터 지원_  
+유효 값은 `0` 부터 `1` 까지 입니다. <br>
+val < 0 일 경우 프로그래스 바가 없어집니다. <br>
+val > 1 일 경우 진행중인 프로그래스바임을 표시합니다. <br>
+리눅스의 경우 현재 우분트에서만 지원됩니다. 그리고 `.desktop` 파일에 `NW_DESKTOP` 환경 변수를 적용해야 합니다. 그렇지 않을 경우 `nw.desktop` 으로 인식됩니다.
 
 ### setBadgeLabel(label)
-_since v0.10.0-rc1_  
-Windows and OSX only. Set the badge label on the window icon in taskbar or dock.<br>
-_since v0.10.2_ the linux Ubuntu is supported, however the label is restricted to a string number only. You'll also need to specify the `.desktop` file for your application (see the note on `setProgressBar`)
+_v0.10.0-rc1 부터 지원_
+
+윈도우와 맥에서 지원됩니다. 뱃지 레이블을 윈도우 아이콘과 함께 작업 표시줄 또는 독에서 표시되도록 설정합니다.<br>
+_v0.10.2 부터 지원_ 리눅스의 경우 우분투에서 지원되지만 숫자만 들어간 문자열이 지원되며, `setProgressBar` 메소드와 같이 `.desktop` 에 환경변수를 설정해야 합니다.
 
 ### Window.cookies.*
 
-_since v0.8.1_
+_v0.8.1 부터 지원_
 
-This includes multiple functions to manipulate the cookies. The API is defined in the same way as [Chrome Extensions'](http://developer.chrome.com/extensions/cookies.html). node-webkit supports the `get`, `getAll`, `remove` and `set` methods; `onChanged` event (supporting both `addListener` and `removeListener` function on this event).
+쿠키를 관리하는 메소드를 지원합니다. 이 API는 [크롬 확장](http://developer.chrome.com/extensions/cookies.html)과 같습니다. nw.js 에서는 `get`, `getAll`, `remove`, 그리고 `set` 메소드가 지원되며, `onChanged` 이벤트가 `addListener` 와`removeListener` 이벤트 메소드에서 지원됩니다.
 
-And anything related to `CookieStore` in the Chrome extension API is not supported, because there is only one global cookie store in node-webkit apps.
+그리고 크롬 확장 API 의 `CookieStore` 에 기재된 멤버는 지워되지 않습니다. nw.js 는 전역 쿠키가 전역으로 지원하기 때문입니다.
 
 ### Window.eval(frame, script)
-_Since v0.9.0 and v0.8.5_  
-Execute a piece of JavaScript in the window, if `frame` argument is null, or in the context of an iframe, if `frame` is an iframe object. The `script` argument is the content of the JavaScript source code.
+_v0.9.0 과 v0.8.5 부터 지원_  
+
+ `frame` 이 `null` 이거나, `iframe` 요소 내이면 현재 창 기준으로 스크립트가 실행되고, `frame` 이 `iframe` 요소이면, 해당 `iframe` 기준으로 스크립트를 실행합니다. `script` 인자는 자바스크립트 소스 코드 문자열입니다.
 
 ### Window.evalNWBin(frame, path)
-_Since v0.12.0-rc1_  
-Load compiled JavaScript binary in the window, if `frame` argument is null; or in the context of an iframe, if `frame` is an iframe object. The `path` argument is the path of the JS binary compiled with `nwjc`, see https://github.com/nwjs/nw.js/wiki/Protect-JavaScript-source-code-with-v8-snapshot.
+_v0.12.0-rc1 부터 지원_  
 
-## Events
+`nwjc` 를 통하여 컴파일된 자바스크립트 바이너리를 실행합니다. `frame` 이 null이거나 `iframe` 내이면 윈도우 기준, `frame` 인자가 `iframe` 요소이면 해당 `iframe` 내에서 실행합니다. `nwjc` 스크립트 컴파일링은 https://github.com/nwjs/nw.js/wiki/Protect-JavaScript-source-code-with-v8-snapshot 링크를 참고하세요.
 
-Following events can be listened by using `Window.on()` function, for more information on how to receive events, you can visit [EventEmitter](http://nodejs.org/api/events.html#events_class_events_eventemitter).
+## 이벤트
+
+여기에 나열된 이벤트는 `Window.on()` 함수에서 설정할 수 있습니다. 이벤트 다루는 방법의 자세한 사항은 [EventEmitter](http://nodejs.org/api/events.html#events_class_events_eventemitter) 를 참고하세요.
 
 ### close
 
