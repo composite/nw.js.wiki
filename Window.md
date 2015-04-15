@@ -135,7 +135,6 @@ _since v0.4.1_
 
 ### Window.hide()
 
-Hide the window. Users will not be able to find the window if it's hidden.
 윈도우를 숨깁니다. 사용자는 해당 윈도우 화면을 찾을 수 없습니다.
 
 ### Window.close([force])
@@ -184,162 +183,166 @@ node-webkit v0.3.5 부터 지원_
 
 ### Window.restore()
 
-Restore window to previous state after the window is minimized, e.g. the reverse of `minimize()`. It's not named `unminimize` since `restore` is already used commonly on Window.
+최소화된 상태를 되돌립니다. 이름을 `restore`로 지은 이유는 윈도우 `minimize` 의 반대 개념이 `restore`이기 때문입니다.
 
 
 ### Window.enterFullscreen()
 
-Make the window fullscreen. This function is different with HTML5 FullScreen API, which can make part of the page fullscreen, `Window.enterFullscreen()` will only fullscreen the whole window.
+풀스크린 모드로 들어갑니다. 이는 HTML5의 풀스크린 개념과 틀립니다. nw.js 는 사용자 승인여부를 묻지도 않고 따지지 않고 전체 화면을 현재 화면으로 최대화 시킵니다.
 
 ### Window.leaveFullscreen()
 
-Leave the fullscreen mode.
+풀스크린 모드를 빠져나갑니다.
 
 ### Window.toggleFullscreen()
 
-_Requires node-webkit >= v0.3.5_
+_node-webkit v0.3.5 부터 지원_
 
-Toggle the fullscreen mode.
+풀스크린 모드를 아니면 들어가고, 들어갔다면 빠져나가게 합니다.
 
 ### Window.enterKioskMode()
 
-_Requires node-webkit >= v0.3.1_
+_node-webkit v0.3.1 부터 지원_
 
-Enter the Kiosk mode. In Kiosk mode, the app will be fullscreen and try to prevent users from leaving the app, so you should remember to provide a way in app to leave Kiosk mode. This mode is mainly used for presentation on public displays.
+키오스크 모드로 들어갑니다. 키오스크 모드에 들어가게 되면, 풀스크린 상태로 들어가게 되며, 사용자는 앱에서 못 빠져나가게 되비다. 사용자가 빠져나가게 하려면 앱에서 키오스크모드를 빠져나가게 해야 합니다. 이는 프리젠테이션이나 게임 앱에 유용합니다.
 
 ### Window.leaveKioskMode()
 
-_Requires node-webkit >= v0.3.1_
+_node-webkit v0.3.1 부터 지원_
 
-Leave the Kiosk mode.
+키오스크 모드에서 빠져 나갑니다.
 
 ### Window.toggleKioskMode()
 
-_Requires node-webkit >= v0.3.5_
+_node-webkit v0.3.5 부터 지원_
 
-Toggle the kiosk mode.
+키오스크 모드가 아니면 들어가고, 들어갔다면 빠져나갑니다.
 
 ### Window.setTransparent(transparent)  
-_since v0.11.2_  
-turn on/off the transparency support, more info https://github.com/rogerwang/node-webkit/wiki/Transparency
+_v0.11.2 부터 지원_  
+
+투명화 모드를 지정합니다. 자세한 사항은 https://github.com/rogerwang/node-webkit/wiki/Transparency 를 참조하세요.
 
 ### Window.showDevTools([id | iframe, headless])
 
 Open the devtools to inspect the window.
+해당 창의 개발자 도구를 활성화합니다.
 
-The optional `id` argument is supported since v0.6.0. It should be the value of `id` attribute of any `iframe` element in the window. It can be used to limit the devtools window to inspect only the iframe. If `id` is empty string, this feature is not effective.
+`id` 인자는 0.6.0부터 지원하는데, `iframe` 요소의 `id`이여야 합니다. 이를 지정하게 되면 해당 iframe 내에서만 개발자 도구가 활성화하게 됩니다. `id` 가 빈 문자열이면 당연히 활성화되지 않습니다. 
 
-The optional `headless` argument is supported since v0.6.0. When it is `true`, the Devtools window will not be opened. Instead, a `devtools-opened` will be sent to the `Window` object after Devtools is ready.
+`headless` 인자는 0.6.0부터 지원하는데, `true`로 지정될 경우 개발자 도구는 열리지 않지만, 개발자 도구가 열렸다면  `devtools-opened` 속성이 `Window` 객체에 전달됩니다.
 
-The optional `iframe` argument is supported since v0.7.2. It should be the iframe object. And it serves the same purpose with the `id` argument.
+`iframe` 인자는 `id` 인자 대체로 0.7.2부터 지원합니다. 반드시 `iframe` 요소여야 하며, 효과는 `id` 인자와 동일합니다.
 
-For more information, please read [[Devtools Jail Feature]].
+자세한 사항은 [개발자 도구 격리기능](Devtools-Jail-Feature) 을 참고하세요.
 
-Since v0.8.1, this function returns a `Window` object when `headless` is `false`, so the devtools Window can be manipulated. Note that the events on this object is not working yet.
+0.8.1 부터는 `headless` 가 `false` (또는 설정되지 않음)임에 한정하여 `Window` 객체를 반환합니다. 이를 통해 개발자 도구의 `Window` 객체를 받을 수 있으나 아직 이벤트는 지원되지 않습니다.
 
 ### Window.closeDevTools()
 
-_since v0.7.3_
+_v0.7.3 부터 지원_
 
-Close the devtools window.
+개발자 도구를 닫습니다.
 
 ### Window.isDevToolsOpen()
 
-_since v0.8.0_
+_v0.8.0 부터 지원_
 
-Query the status of devtools window. *Note: This will always return false if the `headless` option was  `true` when calling `showDevTools()`*
+개발자 도구가 열려있는지 알려줍니다. *참고: `headless` 가 `true` 이면 이 메소드는 항상 `false` 를 반환합니다.*
 
 ### Window.setMaximumSize(width, height)
 
-Set window's maximum size.
+윈도우의 가용 가능한 최대 크기를 설정합니다.
 
 ### Window.setMinimumSize(width, height)
 
-Set window's minimum size.
+윈도우의 가용 가능한 최소 크기를 설정합니다.
 
 ### Window.setResizable(Boolean resizable)
 
-Set whether window is resizable.
+윈도우의 크기 조절 가능 여부를 설정합니다.
 
 ### Window.setAlwaysOnTop(Boolean top)
 
-_Requires node-webkit >= v0.3.4_
+_node-webkit v0.3.4 이상 지원_
 
-Sets the widget to be on top of all other windows in the windowing system.
+윈도우 시스템에서 해당 앱 윈도우를 항상 위로 띄워주는 여부를 설정합니다.
 
 ### Window.setVisibleOnAllWorkspaces(Boolean)
 
-_since v0.11.3_
+_v0.11.3 부터 지원_
 
 For platforms that support multiple workspaces (currently Mac OS X and Linux), this allows node-webkit windows to be visible on all workspaces simultaneously.
+다중 작업화면 (현재 Linux와 Mac OS X 지원. *역주: Windows 는 10 부터 지원할 듯*)을 활성화하며 모든 워크스페이스에 nw.js 윈도우를 보이도록 합니다.
 
-For example usage see [visible_on_all_workspaces manual test](https://github.com/rogerwang/node-webkit/tree/0d9a0319b49c665c88d69ee6b1093bb1ff8f4915/tests/manual_tests/visible_on_all_workspaces).
+예제는 다음 링크를 참고하세요. [visible_on_all_workspaces manual test](https://github.com/rogerwang/node-webkit/tree/0d9a0319b49c665c88d69ee6b1093bb1ff8f4915/tests/manual_tests/visible_on_all_workspaces).
 
-For further information see https://github.com/rogerwang/node-webkit/issues/2523.
+자세한 사항은 https://github.com/rogerwang/node-webkit/issues/2523 를 참고하세요.
 
 ### Window.canSetVisibleOnAllWorkspaces()
 
-_since v0.11.3_
+_v0.11.3 부터 지원_
 
-Returns a a boolean indicating if the platform (currently Mac OS X and Linux) support Window API object method `setVisibleOnAllWorkspace(Boolean)`.
+위 메소드를 사용할 수 있는지 여부를 확인합니다. 당연히 Mac OS X와 리눅스에서만 현재 지원합니다.
 
 ### Window.setPosition(String position)
 
-Shortcut to move window to specified `position`. Currently only `center` is supported on all platforms, which will put window in the middle of the screen.
+윈도우 위치명을 설정하여 윈도우 위치를 변경합니다. 현재 모든 플랫폼에서는 `center` 가 지원되며, 정 가운데로 윈도우가 띄워지비다.
 
 ### Window.setShowInTaskbar(Boolean show)
-_since v0.9.2_  
-Control whether to show window in taskbar or dock. See also `show_in_taskbar` in [[Manifest-format]].
+_v0.9.2 부터 지원_  
+
+윈도우나 리눅스의 작업 표시줄 또는 맥의 독 아이콘에 활성화 여부를 설정합니다. [매니페스트 형식](Manifest-format) 의 `show_in_taskbar` 속성을 참고하세요.
 
 ### Window.requestAttention(Boolean attention)
 
-Pass `true` to indicate that the window needs user's action, pass `false` to cancel it. The final behaviour depends on the platform.
+`true`로 설정할 경우 사용자는 해당 창을 반드시 보도록 설정할 수 있습니다. (역자주: 경고 대화상자 같은 역할) `false` 로 해지할 수 있습니다. 플랫폼 행동에 따릅니다.
 
 ### Window.requestAttention(Integer count)
-_since v0.10.2_  
-Similar with the boolean version, on Windows platform you can specify number of times the frame flash(es)<br>
-on OSX value < 0 will trigger `NSInformationalRequest` while value > 0 will trigger `NSCriticalRequest`<br>
-on Linux the Integer value will be casted to Boolean
+_v0.10.2 부터 지원_
+
+위 메소드와 비슷하지만 윈도우의 경우 사용자가 반드시 봐야 하는 깜박임 표시 횟수를 설정할 수 있다는 점에서 다릅니다.<br>
+맥에서는 값이 양수일 경우 `NSCriticalRequest` 트리거가 실행되는 동안 값이 음수이면 `NSInformationalRequest` 트리거를 호출합니다.<br>
+리눅스에서는 `boolean` 버전의 메소드와 동일한 역할을 수행합니다. 즉, 숫자가 적용되지 않습니다.
 
 ### Window.capturePage(callback [, image_format | config_object ]) 
-_since v0.4.2_
+_v0.4.2부터 지원_
 
-Captures the visible area of the window. Note: a simple demo usage can be found here: https://gist.github.com/zhchbin/4749217 
+보이는 윈도우 영역을 캡쳐합니다. 데모는 https://gist.github.com/zhchbin/4749217 에서 볼 수 있습니다.
 
-`callback` should be a function that will be called when the the image data is ready. It looks like this:
+`callback` 은 이미지 데이터가 준비될 경우에 대한 이벤트 콜백 함수여야 합니다. 이렇게요:
 ```javascript
 function(dataUrl) {...};
 ```
-A `dataURL(string)` which encodes an image of the visible area of the captured
-window. May be assigned to the 'src' property of an HTML Image element for display.
+`dataURL(string)` 을 통해서 data:uri 로 인코딩 된 이미지 데이터 문자열을 받아 이미지 태그의 `src` 속성에 놓을 수 있습니다.
 
-`image_format` is enumerated string ["jpeg", "png"]. Default is 'jpeg'.
+`image_format` 인자는 ["jpeg", "png"] 중 하나를 지원하며. 기본값은 'jpeg' 입니다.
 
-_since v0.9.3_
+_v0.9.3부터 지원_
 
-It is now possible to define the `datatype` of the returned image by using an `config_object` as the second parameter.
+여기서부터 `datatype` 속성을 `config_object` 인자로 정의하여 이미지 데이터 방식을 설정할 수 있습니다.
 
-This object should be like: 
+객체의 쓰임세는 이렇습니다: 
 ```js
 { 
  format : "[jpeg|png]", 
  datatype : "[raw|buffer|datauri]" 
 }
 ```
-Where:  
-`format` defaults to `jpeg`  
-`datatype` defaults to `datauri`  
+기본적으로:  
+`format` 속성은 `jpeg`  
+`datatype` 속성은 `datauri`  
 
-Example usage:
+예제:
 ```js
-// png as base64string
+// png 를 base64string 으로 받음
 win.capturePage(function(base64string){
- // do something with the base64string
+ // base64string 을 핸들링
 }, { format : 'png', datatype : 'raw'} );
 
-// png as node buffer
+// png 를 node.js buffer 객체로 받음
 win.capturePage(function(buffer){
- // do something with the buffer
+ // buffer 로 핸들링
 }, { format : 'png', datatype : 'buffer'} );
 ```
 ### setProgressBar(progress)
@@ -521,10 +524,10 @@ Emitted when a new window is requested from this window or a child iframe, e.g. 
  * `forceNewPopup()` : force the link to be opened in a new popup window
  * `setNewWindowManifest(m)` : control the options for the new popup window. The object `m` is in the same format as the `window` subfield in [[Manifest format]] (e.g. `{"frame" : false}`). _since v0.11.3_
 
-## Issues
+## 알려진 점들
 
-Now on linux, the function `setMaximumSize()/setMinimumSize()` and `setResizable()` can not be set at the same time. If do so, they all do not work. Please take this into consideration.
+이제 리눅스에서는 `setMaximumSize()/setMinimumSize()` 메소드와 `setResizable()` 메소드를 동시에 호출할 수 없습니다. 동시에 부를 경우 아예 작동되지 않으니 이 점에 주의해 주세요.
 
-## See also
+## 같이보기
 
 * [EventEmitter](http://nodejs.org/api/events.html#events_class_events_eventemitter)
