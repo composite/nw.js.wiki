@@ -364,7 +364,7 @@ _v0.8.1 부터 지원_
 
 쿠키를 관리하는 메소드를 지원합니다. 이 API는 [크롬 확장](http://developer.chrome.com/extensions/cookies.html)과 같습니다. nw.js 에서는 `get`, `getAll`, `remove`, 그리고 `set` 메소드가 지원되며, `onChanged` 이벤트가 `addListener` 와`removeListener` 이벤트 메소드에서 지원됩니다.
 
-그리고 크롬 확장 API 의 `CookieStore` 에 기재된 멤버는 지워되지 않습니다. nw.js 는 전역 쿠키가 전역으로 지원하기 때문입니다.
+그리고 크롬 확장 API 의 `CookieStore` 에 기재된 멤버는 지원되지 않습니다. nw.js 는 쿠키가 전역으로만 지원하기 때문입니다.
 
 ### Window.eval(frame, script)
 _v0.9.0 과 v0.8.5 부터 지원_  
@@ -382,42 +382,42 @@ _v0.12.0-rc1 부터 지원_
 
 ### close
 
-The `close` event is a special event that will affect the result of the `Window.close()` function. If developer is listening to the `close` event of a window, the `Window.close()` call to that window will not close the window but send the `close` event.
+`close` 이벤트는 창이 닫히는 `Window.close()` 함수가 실행될 때 발생되는 특별한 이벤트입니다. 개발자가 `close` 이벤트를 설정하면, `Window.close()` 함수는 윈도우를 닫는 대신 `close` 이벤트를 발생시킵니다.
 
-Usually you would do some shutdown work in the callback of `close` event, and then call `this.close(true)` to really close the window, which will not be caught again. Forgetting to add `true` when calling `this.close()` in the callback will result in infinite loop.
+`close` 이벤트를 통해 사용자가 앱이 닫히는 시점을 잡고, `this.close(true)` 로 완전히 창이 닫히게 할 수 있습니다. 이후 더이상의 작업은 없습니다. 만약 실제로 닫아야 할 `close()` 함수에 `true` 인자를 주지 않게 되면 `close` 이벤트가 무한 호출되는 사태가 발생됩니다.
 
-And if the shutdown work takes some time, users may feel that the app is exiting slowly, which is bad experience, so you could just hide the window in the `close` event before really closing it to make a smooth user experience.
+그리고 앱이 닫히는 작업은 좀 걸립니다. 사용자는 앱이 종료되는데 느리게 닫히는 걸 느낄 수 있습니다. 이건 아무래도 좋지 않은 사용자 경험이죠. 그래서 `hide` 메소드를 통하여 실제로 앱이 닫히는 동시에 창을 숨겨 바로 닫히는 것처럼 하여 사용자 경험을 향상시킬 수 있습니다.
 
-For use case you can see demo code of `Window.close()` above.
+사용 예제에 대해서는 `Window.close()` 의 데모 코드를 참조하세요.
 
-Since v0.8.4 on OSX, there is a parameter on the callback of this event. Its value will be set to 'quit' if the window is being closed by pressing 'Cmd-Q' (intent to quit application). Otherwise the value is undefined. See https://github.com/rogerwang/node-webkit/issues/430
+0.8.4 버전부터 맥에서는 콜백 인자에서 `Cmd-Q` 종료 단축키를 누를 경우에만 `quit` 메시지를 받게 될 것이며, 그 외에는 `undefined` 가 됩니다. 자세한 사항은 https://github.com/rogerwang/node-webkit/issues/430 를 참고하세요.
 
 ### closed
 
-The `closed` event is emitted **after** corresponding window is closed. Normally you'll not be able to get this event since after the window is closed all js objects will be released. But it's useful if you're listening this window's events in another window, whose objects will not be released.
+창이 닫히고 난 다음 발생하는 이벤트입니다. 보통 이 이벤트는 앱이 완전히 닫히게 되면 발생하지 않습니다. 하지만 여러 창을 열었을 경우, 다른 창을 닫게 된 다면 이 이벤트가 발생되어 설정할 수 있습니다.
 
 ```html
 <script>
   var gui = require('nw.gui');
 
-  // Open a new window.
+  // 윈도우를 엽니다.
   var win = gui.Window.open('popup.html');
 
-  // Release the 'win' object here after the new window is closed.
+  // 윈도우가 닫힌 다음의 이벤트를 설정합니다.
   win.on('closed', function() {
     win = null;
   });
 
-  // Listen to main window's close event
+  // 메인 윈도우가 닫힐 경우의 이벤트를 설정합니다.
   gui.Window.get().on('close', function() {
-    // Hide the window to give user the feeling of closing immediately
+    // 창을 숨겨 사용자가 바로 종료된 느낌을 주도록 합니다.
     this.hide();
 
-    // If the new window is still open then close it.
+    // 새 창이 아직도 열렸을 경우 완전히 종료합니다.
     if (win != null)
       win.close(true);
 
-    // After closing the new window, close the main window.
+    // 다른 창이 종료된 후 메인 창도 완전히 종료합니다.
     this.close(true);
   });
 </script>
@@ -425,109 +425,115 @@ The `closed` event is emitted **after** corresponding window is closed. Normally
 
 ### loading
 
-_Requires node-webkit >= v0.3.5_
+_node-webkit v0.3.5 이상 지원_
 
-Emitted when the window starts to reload, normally you cannot catch this event because usually it's emitted before you actually setup the callback.
+윈도우의 웹 페이지를 불러오기 시작할 경우 발생합니다. 하지만 보통 이 이벤트를 잡을 수 없는데 이 이벤트가 설정되기도 전에 발생되기 때문입니다.
 
-The only situation that you can catch this event is when you refresh the window and listen to this event in another window.
+대신, 다른 창의 이벤트에서 페이지 불러오기를 시작할 경우에는 잡을 수 있습니다.
 
 ### loaded
 
-_Requires node-webkit >= v0.3.5_
+_node-webkit v0.3.5 이상 지원_
 
-Emitted when the window is fully loaded, this event behaves the same with `window.onload`, but doesn't rely on the DOM.
+윈도우 내 페이지가 모두 불러와지면 발생합니다. `window.onload` 와는 비슷하지만 DOM 과는 영향받지 않습니다.
 
 ### document-start
-_since v0.9.0 and v0.8.5_ 
+_v0.9.0 또는 v0.8.5 부터 지원_ 
 
-`function (frame) {}`  
-Emitted when the document object in this window or a child iframe is available, after any files from css, but before any other DOM is constructed or any other script is run; 
-* **frame** is the iframe object, or `null` if the event is for the window.  
+`function (frame) {}`
+CSS 파일이 불러온 후 문서 요소 또는 자식 프레임이 활성화될 경우 발생합니다. 단, DOM이 설계되거나 스크립트 실행되기 전 시점입니다.
+* **frame** 은 iframe 요소입니다, `null` 이면 윈도우입니다.  
 
-See also: `inject-js-start` in [[Manifest-format]]
+같이보기: [매니페스트 형식](Manifest-format)의 `inject-js-start` 속성
 
 ### document-end
-_since v0.9.0 and v0.8.5_
+_v0.9.0 또는 v0.8.5 부터 지원_ 
 
 `function (frame) {}`    
-Emitted when the document object in this window or a child iframe is loaded, before the `onload` event is emitted. 
-* **frame** is the iframe object, or `null` if the event is for the window.  
+Emitted when the document object in this window or a child iframe is loaded, before the `onload` event is emitted.
+문서 요소나 윈도우의 자식 프레임이 불러와 DOM 설계가 모두 끝났을 경우  `onload` 발생 전에 발생합니다.
+* **frame** 은 iframe 요소입니다, `null` 이면 윈도우입니다.  
 
-See also: `inject-js-end` in [[Manifest-format]]
+같이보기: [매니페스트 형식](Manifest-format)의 `inject-js-end` 속성
 
 ### focus
 
-Emitted when window gets focus.
+윈도우가 최상위로 보일 경우에 발생합니다.
 
 ### blur
 
-Emitted when window loses focus.
+윈도우가 다른 윈도우로 가려져 있을 때 발생합니다.
 
 ### minimize
 
-Emitted when window is minimized.
+윈도우가 최소화할 경우 발생합니다.
 
 ### restore
 
-Emitted when window is restored from minimize state.
+최소화 후 원상태로 되돌아갈 경우 발생합니다.
 
 ### maximize
 
-Emitted when window is maximized.
+윈도우가 최대화될 경우 발생합니다.
 
 ### unmaximize
 
-Emitted when window is restored from maximize state. Note that on some platforms window can be resized even when maximized, so the `unmaximize` may not be emitted when a maximized window is resized instead of being unmaximized
+최대화된 윈도우가 원상태로 복귀될 때 발생합니다. 몇몇 플랫폼은 최대화할 때 윈도우 크기가 조절되는 방식일 경우 `unmaximize` 이벤트가 발생하지 않습니다.
 
 ### move  
-_since v0.8.2_  
-Emitted after window is moved. The callback is called with 2 arguments: `(x, y)` for the new location of the upper-left corner of the window.
+_v0.8.2 부터 지원_  
+
+윈도우가 이동할 경우 발생합니다. 이 때 콜백에서는 이동한 후 가로, 세로 위치를 받아내는 2개의 인자가 `(x, y)` 에서 제공합니다.
 
 ### resize  
-_since v0.8.2_  
-Emitted after window is resized. The callback is called with 2 arguments: `(width, height)` for the new size of the window.
+_v0.8.2 부터 지원_   
+
+윈도우 크기가 조절될 경우 발생합니다. 이 때 콜백에서는 조절된 후 가로, 세로 크기를 받아내는 2개의 인자가 `(width, height)` 에서 제공합니다.
 
 ### enter-fullscreen
 
-Emitted when window enters fullscreen state.
+풀스크린이 활성화될 경우 발생합니다.
 
 ### leave-fullscreen
 
-Emitted when window leaves fullscreen state.
+풀스크린에서 빠져나갈 경우 발생합니다.
 
 ### zoom
 
-Emitted when window zooming changed. It has a parameter indicating the new zoom level. See `Window.zoom` for the parameter's value definition.
+윈도우의 확대/축소 배율이 변경될 경우 발생합니다. 이 때 인자에서는 이후 확대축소 비율을 받아낼 수 있습니다. `Window.zoom` 메소드를 통해 배율값을 참조하세요.
 
 ### capturepagedone
-Emitted after the capturePage method is called and image data is ready. See `Window.capturePage's` callback function for the parameter's value definition. 
+
+윈도우 캡쳐가 완료되고 이미지 데이터가 준비된 경우 발생합니다. 콜백은 `Window.capturePage` 메소드의 콜백을 참고하시기 바랍니다.
 
 ### devtools-opened
-Emitted after Devtools is opened by any means (since v0.8.0), or ready after calling `Window.showDevTools(id, headless)` with `headless` = `true`. The event callback has an `url` argument, which is the URL to load Devtools UI. See [[Devtools jail feature]] and [[Window]] for more information.
+어떠한 경우 상관없이 개발자 도구가 활성화된 경우 발생합니다. (0.8.0부터), 또는 `Window.showDevTools(id, headless)` 에서`headless` = `true` 로 설정한 경우에도 발생합니다. 콜백에서는 `url` 인자를 받으며, 이는 불러온 개발자 도구 UI의 주소를 나태냅니다. [개발자 도구 격리기능](Devtools-jail-feature) 과 [윈도우](Window) 를 참고하세요.
 
 ### devtools-closed
 
-_since v0.8.0_
+_v0.8.0 부터 지원_
 
-Emitted after Devtools is closed.
+개발자 도구가 닫힐 경우 발생됩니다.
 
 ### new-win-policy
 
-_since v0.9.0 and v0.8.5_
+_v0.9.0 과 v0.8.5 부터 지원_  
 
 `function (frame, url, policy) {}`    
-Emitted when a new window is requested from this window or a child iframe, e.g. user clicks a link with `_blank` target.
-* **frame** is the object of the child iframe where the request is from, or `null` if it's from the top window.
-* **url** is the address of the requested link
-* **policy** is an object with the following methods:
- * `ignore()` : ignore the request, navigation won't happen.
- * `forceCurrent()` : force the link to be opened in the same frame
- * `forceDownload()` : force the link to be a downloadable, or open by external program
- * `forceNewWindow()` : force the link to be opened in a new window
- * `forceNewPopup()` : force the link to be opened in a new popup window
- * `setNewWindowManifest(m)` : control the options for the new popup window. The object `m` is in the same format as the `window` subfield in [[Manifest format]] (e.g. `{"frame" : false}`). _since v0.11.3_
 
-## 알려진 점들
+현재 윈도우 또는 자식 프레임이 새 창 열기를 요청할 경우 발생합니다. (예: 사용자가 _blank 기준의 링크를 열어 새 창이 띄워질 경우)
+
+* **frame** 인자는 새 창을요청한 객체나 자식 프레임을 나타냅니다. `null` 이면 메인 윈도우를 가리킵니다.
+* **url** 은 요청한 링크 주소를 나타냅니다.
+* **policy** 는 아래 메소드를 포함한 객체입니다.
+ * `ignore()` : 요청을 무시하며 아무 일도 일어나지 않게 합니다.
+ * `forceCurrent()` : 해당 프레임에 무조건 표시하도록 합니다.
+ * `forceDownload()` : 무조건 다운로드 또는 연결된 프로그램에 열도록 합니다.
+ * `forceNewWindow()` : 무조건 새 창으로 열게 만듭니다.
+ * `forceNewPopup()` : 무조건 새 팝업 창으로 열게 만듭니다.
+ * `setNewWindowManifest(m)` : 해당 팝업 윈도우의 매니페스트를 설정합니다. `m` 인자는 [매니페스트 형식](Manifest-format) 의 `window` 필드 내 속성과동일합니다. (예: `{"frame" : false}`). _v0.11.3 부터 지원_
+
+## 알려진 문제점
 
 이제 리눅스에서는 `setMaximumSize()/setMinimumSize()` 메소드와 `setResizable()` 메소드를 동시에 호출할 수 없습니다. 동시에 부를 경우 아예 작동되지 않으니 이 점에 주의해 주세요.
 
