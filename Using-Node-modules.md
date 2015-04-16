@@ -1,36 +1,34 @@
-There are three types of modules in Node.js:
+node.js 는 3가지 방식의 모듈이 있습니다.
 
-* internal modules (parts of [Node API](http://nodejs.org/docs/latest/api/))
+* 내장 모듈 ([Node API](http://nodejs.org/docs/latest/api/) 부분)
 
-* 3rd party modules written in JavaScript
+* JavaScript로 만든 타사 모듈
 
-* 3rd party modules with C/C++ addons
+* C/C++ 로 만든 네이티브 타사 모듈
 
-All of these types can be used in node-webkit.
+이들을 모두 nw.js 에서 사용할 수 있습니다.
 
-**Note:**   you may use the “[Modules](https://github.com/joyent/node/wiki/Modules)” page in Node's wiki or [npm search](https://npmjs.org/) to discover many open source modules.
+**참고:**   node.js wiki에 기재된 “[모듈](https://github.com/joyent/node/wiki/Modules)” 이나, [npm 검색](https://npmjs.org/) 으로 찾은 모듈 등으로 다양한 오픈 소스 모듈을 추가할 수 있습니다.
 
-## Internal modules
+## 내장 모듈
 
-The internal (built-in) modules of Node.js can be used as directly as in Node, according to the documentation on [Node API](http://nodejs.org/docs/latest/api/).
+node.js 내장 모듈은 별다른 과정 없이 node.js 방식으로 추가할 수 있습니다. 모듈 일람은 [API 문서](http://nodejs.org/docs/latest/api/)를 참고하세요.
 
-For example, `var fs = require('fs')` is enough to start using [the file system module.](http://nodejs.org/docs/latest/api/fs.html)
+예를 들면, `var fs = require('fs')` 으로 [파일시스템 모듈](http://nodejs.org/docs/latest/api/fs.html)을 사용할 수 있습니다.
 
-For example, you may use [the `process` module](http://nodejs.org/docs/latest/api/process.html) instantly (without any `require(…)`), as in Node.
+또다른 예로 `require(…)` 같은 별도 첨부 없이 바로 [`process` 모듈](http://nodejs.org/docs/latest/api/process.html)을 사용할 수 있습니다.
 
-And so on.
+그러나 node.js API와 nw.js API가 약간 차이점이 있습니다. 자세한 사항은 [node.js 와 nw.js API 차이점](Changes-related-to-node)을 참고하세요.
 
-There are, however, some small changes between Node's and node-webkit's API. (See “[[Changes related to node]]” for details.)
+## 타사 자바스크립트 모듈
 
-## 3rd party JavaScript modules
+만약 타사 모듈이 [네이티브](http://nodejs.org/docs/latest/api/addons.html) 없이 순수 자바스크립트로만 짜여진 모듈이라면, 바로 nw.js 에서 `require('moduleName')` 방식으로 첨부하여 사용할 수 있습니다.
 
-If a 3rd party module is written totally in JavaScript (i.e. does not contain any C/C++ [addons](http://nodejs.org/docs/latest/api/addons.html)), it can be used in node-webkit the same way it is used in Node: `require('moduleName')`.
+그러나 상대 경로는 앱에 있는 부모 경로가 어떤 방식을 쓰냐에 따라 달라집니다.
 
-However, the behaviour of relative paths (if such paths are used in that `require()` method) depends on how the parent file itself is used in your application (here “the parent file” is the file in which the `require()` method is called):
+* `require()` 를 사용할 경우, 불러오는 자식을 가져올 때 상대 경로는 `require()` 를 사용한 파일 기준으로 결정됩니다.
 
-* If the parent file was also required by Node (using `require()`), then the child's relative path is treated as relative to its parent.
-
-* If the parent file is included by WebKit (using any web technology: classic DOM `window.open()`, node-webkit's [`Window.open()`](Window#openurl-options), classic DOM [`XMLHttpRequest`](https://developer.mozilla.org/en/docs/DOM/XMLHttpRequest), jQuery's [`$.getScript()`](http://api.jquery.com/jQuery.getScript/), HTML `<script src="...">` element, etc.), then the child's relative path is treated as relative to the application's root directory.
+* 만약 웹키트 기반 시스템에서 다른 파일 경로를 불러올 경우 (`window.open()`, `XMLHttpRequest`, `<script src="...">` 등 웹에서 쓰이는 외부 경로 사용 기능) 상대 경로는 앱 최상위 경로부터 시작합니다.
 
 The former rule means that any module's submodules are always being required exactly as in Node and work properly.
 
