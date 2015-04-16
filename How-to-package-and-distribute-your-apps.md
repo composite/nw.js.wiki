@@ -86,89 +86,85 @@ Then, all you have to do is zip app.exe and required DLLs, and distribute them. 
 
 ### 리눅스 
 
-On Linux, it's similar: 
+리눅스도 비슷합니다.
 
     cat /usr/bin/nw app.nw > app && chmod +x app 
 
-Then, you'll have to make a package for various packaging systems with dependencies as the `node-webkit` package. Were you to make a .deb package this way, for instance, the user would not have to install the `node-webkit` package separately. 
+이렇게 했으면 이제 종속성을 포함하여 패키징을 만들어야 합니다. .deb 패키지를 만든다면 사용자들은 굳이 nw.js 를 따로 설치할 필요가 없겠죠.
 
-And please note that the `nw.pak` file must also be in the same directory with the `app` file, otherwise you would expect blank page for some features.
+한가지 잊지 말아야 할 사실은 `nw.pak` 파일이 앱 폴더 최상위에 있어야 한다는 것입니다. 안그러면 일부 빈 페이지가 사용자들을 반겨줄 겁니다.
 
-Eventually, we will provide scripts which do this automatically for various package systems. You'll have to figure it out yourself until then. 
+결국 패키지 만들기를 자동화할 스크립트를 제공해야 겠군요. 이는 직접 해결해야 할 문제입니다.
 
-### Mac OS X 
+### 매킨토시
 
-_Following guides apply to node-webkit >= 0.2.4_
+_이 가이드는 node-webkit 0.2.4 이상 기준입니다._
 
-On OS X, the `node-webkit.app` is a directory that can be easily changed. To make node-webkit automatically open your app, you need to put your app file under `Contents/Resources` and name it `app.nw`. The bonus over other platforms is that `app.nw` does not need to be a zip file, if you want to speed up startup, you can make `app.nw` your app's directory.
+맥에서는 `node-webkit.app` 이 폴더라 쉽게 바꿀 수 있습니다. nw.js 가 자동으로 당신의 앱을 실행시키려면 앱 압축 파일을 `Contents/Resources` 에 넣고 파일명을 `app.nw` 라고 명명하면 됩니다. 만약 시작 속도를 개선하고자 한다면 굳이 압축하지 않고 넣어도 됩니다.
 
-And you need to modify following files to make a real distribution of yours:
+그리고 이제 실제 배포본을 만들기 위한 아래 작업을 수행해야 합니다.
 
-* `Contents/Resources/nw.icns`: icon of your app.
-* `Contents/Info.plist`: the apple package description file.
+* `Contents/Resources/nw.icns`: 앱 아이콘 정의
+* `Contents/Info.plist`: 애플 패키지 정의 파일
 
-About the `Info.plist` file, you can view [Implementing Cocoa's Standard About Panel](http://cocoadevcentral.com/articles/000071.php) on how this file will influence your app and what fields you should modify.
+`Info.plist` 파일에 대해서는 [패널에 대한 Cocoa 표준 구현](http://cocoadevcentral.com/articles/000071.php) on how 링크를 참조하면 어떻게 앱 정보를 정의하기 위해 수정해야 하는지 기재되어 있습니다.
+(주: 맥을 몰라 번역이 이상할 수도 있습니다. 한글 설명 있으면 링크 수정해주세요.)
 
-## Which files should be shipped?
+## 반드시 필요한 파일은?
 
-**Starting from v0.10.0, `icudtl.dat` need to be shipped on all the 3 platforms, and `icudt.dll` is not needed anymore.**
+**v0.10.0 부터는, `icudtl.dat` 파일이 모든 플랫폼에 포함되어야 합니다. 대신 `icudt.dll` 파일은 필요없게 됐습니다.**
 
-Apart from the binary files, there're some other files you should also ship, see instructions for different platforms below. 
+그 외 바이너리 파일들은 선택적으로 기능이 필요할 경우 같이 포함시키면 됩니다. 각 플랫폼마다 필요한 파일들을 지금부터 확인해 보겠습니다.
 
-And since the binary is based on Chromium, multiple open source license notices are needed including the MIT License, the LGPL, the BSD, the Ms-PL and an MPL/GPL/LGPL tri-license. _(This doesn't apply to your code and you don't have to open source your code)_
+크로미움 엔진 기반이다 보니 다중 오픈 소스 라이선스 때문에 (MIT/LGPL/BSD/Ms-PL 등등...) 파일을 따로 두어야 합니다. _(그렇다고 당신이 만든 앱의 소스 코드까지는 영향받지 않습니다.)_
 
-### Windows
+### 윈도우즈
 
-The `nw.pak` and `icudt.dll` must be shipped along with `nw.exe`, the former one contains important javascript lib files, and the latter one is a important network library.
+`nw.pak` 파일과 `icudt.dll` 파일이 `nw.exe` 파일과 같은 폴더 내에 있어야 합니다. 이는 중요한 자바스크립트 라이브러리 파일들이며, 네트워크 라이브러리도 포함됩니다.
 
-`ffmpegsumo.dll` are media library, if you want to use `<video>` and `<audio>` tag, or other media related features, you should ship it.
+`ffmpegsumo.dll` 파일은 미디어를 다루는 파일입니다. `<video>` 태그와 `<audio>` 태그를 사용해야 한다면 이 파일이 포함되어야 합니다.
 
-`libEGL.dll` and `libGLESv2.dll` are used for WebGL and GPU acceleration, you had better ship them. And `D3DCompiler_43.dll` and `d3dx9_43.dll` as well if you want to make sure WebGL works on more hardware. These 2 files are from DirectX redistributable.
+`libEGL.dll` 파일과 `libGLESv2.dll` 파일은 WebGL 과 GPU 가속을 위해 필요한 파일입니다. 그리고 `D3DCompiler_43.dll` 파일과 `d3dx9_43.dll` 파일은 WebGL을 다양한 하드웨어에 돌리기 위해 반드시 있어야 합니다. 이는 DirectX 재배포 도구(redistributable) 에 포함되어 있습니다.
 
-### Linux
+### 리눅스
 
-`nw.pak` must be shipped with `nw`. If you want media features, also ship `libffmpeg.so`.
+`nw.pak` 파일은 당연히 `nw` 실행 파일과 같은 폴더에 있어야 합니다. 비디오와 오디오가 필요하다면 `libffmpeg.so` 파일이 필요합니다.
 
-### Mac OS X
+### 매킨토시
 
-Just ship the `node-webkit.app` would be fine, you don't need to care for other things.
+그냥 `node-webkit.app` 패키지 안에 필요한 파일이 모두 들어 있으니 굳이 신경 안 써도 됩니다.
 
-## An alternative way to make an executable file in Windows
+## 윈도우에서 실행 파일을 만드는 다른 방법
 
-After packaging `app.nw` into `nw.exe` in the above way, you still have to ship `app.exe` with `nw.pak` and some `*.dll` files to the end users. It's still possible to improve the result.
+위 방식대로 `nw.exe` 파일과 `app.nw` 파일이 합쳐진다 해도, 여전히 `nw.pak` 파일과 `*.dll` 파일은 별도로 같이 있어야 최종 사용자에게 가동성이 보장됩니다.
 
-[Enigma Virtual Box](http://enigmaprotector.com/en/aboutvb.html) is a software that 'enables application files and registry to be consolidated in a single executable file'. It's [free](http://forum.enigmaprotector.com/viewtopic.php?f=20&t=5334) for personal and commercial use. 
+[Enigma Virtual Box](http://enigmaprotector.com/en/aboutvb.html) 라는 소프트웨어는 파일과 레지스트리를 통합한 단일 파일로 패키지할 수 있도록 도와줍니다.  게다가 개인 또는 상업적 목적으로 [무료](http://forum.enigmaprotector.com/viewtopic.php?f=20&t=5334) 로 쓸 수 있습니다.
 
-__Attention__! "Enigma Virtual Box" and all accompanying files are licensed "AS IS" without warranties as to performance or merchantability or any other warranties whether expressed or implied. __You use this way at your own risk!__ There may or may not be some issues with the program generated.
+__주의__! "Enigma Virtual Box" 소프트웨어는 당신의 앱에 대한 어떠한 성능 및 안정성을 보증하지 않습니다. __이 방법을 쓸 경우에 대한 책임은 제작자 자신에게 있습니다!__
 
-1. [Download](http://enigmaprotector.com/assets/files/enigmavb.exe) and install the software. 
-2. Open 'Enigma Virtual Box' from start menu or the program folder.
-3. Browse and choose the `app.exe` main program file in the `Enter Input File Name` blank.
-4. Drag (or use the 'add' button to select and add) all the other `*.dll` files and `nw.pak` into the 'Files' blank. When the 'Select Folder' panel alerts, choose '%DEFAULT FOLDER' (the default value in fact) and press 'OK' button.
-5. Press 'File Options', choose 'Compress Files', and 'OK' if you like.
-6. Some other configures if you know what you are doing.
-7. Press the big 'Process' button in the main panel.
-8. After all things done, you can press 'Close' and exit Enigma Virtual Box.
-9. There should be a new `app_boxed.exe` in the program folder now.
+1. 소프트웨어를 [내려받고](http://enigmaprotector.com/assets/files/enigmavb.exe) 설치합니다. 
+2. 시작 메뉴, 프로그램 폴더에 있는 'Enigma Virtual Box' 프로그램을 실행합니다..
+3. 배포용으로 만든 `app.exe` 파일을 실행 파일로 지정하고 메인 프로그램은 공란으로 남겨둡니다.
+4. 실행 파일과 함께 있는 `*.dll` 파일과 `nw.pak` 파일을 드래그 하거나 추가합니다. 'Select Folder' 누를 시 폴더 선택창이 나오면 '%DEFAULT FOLDER' 를 선택 후 'OK' 버튼을 클릭합니다.
+5. 압축 기능 이용 시 'File Options' 버튼을 클릭 후, 'Compress Files'를 선택한 다음, and 'OK' 버튼을 누릅니다.
+6. 나머지 기능 및 설정을 자신에 맞게 구성합니다..
+7. 메인 화면에 있는 커다란 'Process' 버튼을 눌러 패키지를 만듭니다.
+8. 모든 작업이 끝난 후 'Close' 버튼을 누른 후 프로그램을 종료합니다.
+9. `app_boxed.exe` 파일이 선택한 앱 폴더에 나타날 겁니다.
 
-Now you can move and distribute the single `app_boxed.exe` to anywhere, without any `nw.pak` and `*.dll` files.
-
-Alternatively, for batch bundling, there is also a small Node integration module 
-[enigmavirtualbox](https://www.npmjs.org/package/enigmavirtualbox). It
-even automatically downloads and locally unpacks the Enigma Virtual Box
-distribution. For this, install Node and NPM and run in your Windows
-terminal:
+이제 `nw.pak` 파일과 `*.dll` 파일까지 포함된 단일 실행형 `app_boxed.exe` 파일을 배포하면 됩니다.
+ 
+패키지를 자동화하고자 한다면 작은 node.js 모듈인 [enigmavirtualbox](https://www.npmjs.org/package/enigmavirtualbox) 모듈이 있습니다. Enigma Virtual Box 배포본을 자동으로 다운받고 압축을 푼 다음 패키징하는 방법을 아래에 설명합니다.
 
 1. `npm install -g enigmavirtualbox`
-2. `enigmavirtualbox gen app.evp app_boxed.exe app.exe nw.pak icudtl.dat ffmpegsumo.dll libEGL.dll libGLESv2.dll` (generate configuration)
-3. `enigmavirtualbox gui app.evp` (optionally post-edit configuration)
-4. `enigmavirtualbox cli app.evp` (execute bundling process in batch)
+2. `enigmavirtualbox gen app.evp app_boxed.exe app.exe nw.pak icudtl.dat ffmpegsumo.dll libEGL.dll libGLESv2.dll` (설정 파일 생성)
+3. `enigmavirtualbox gui app.evp` (사후 설정 편집을 위한 명령)
+4. `enigmavirtualbox cli app.evp` (단일 실행 파일 생성)
 
-The generated configuration file `app.evp` can be stored so you
-can repeat step (4) arbitrary times.
+3번까지 과정으로 `app.evp` 설정 파일이 생긴 이후 재배포 시 4번 과정만 수행하면 됩니다.
 
-## Setup on Windows
+## 윈도우 설치 패키지
 
-Instead of packaging your app in one exe file, you can create a setup which contains all necessary files. A free software for easily creating setups is Inno Setup: http://www.jrsoftware.org/isinfo.php
+위와 같은 단일 패키지 배포 대신 사용자에게 쉽게 설치하는 환경을 만들 수 있습니다. 무료 설치 패키지 제작 프로그램인 [Inno Setup](http://www.jrsoftware.org/isinfo.php)이 쉽게 설치 패키지를 만들도록 도와줄 것입니다.
 
-An example for a setup configuration can be found here: https://github.com/SSilence/sum/blob/master/setup.iss
+예제 설치 패키지 설정 파일은 다음 링크에 있습니다: https://github.com/SSilence/sum/blob/master/setup.iss
