@@ -77,7 +77,6 @@ _패키지 시스템은 [LÖVE](https://love2d.org) 와 비슷한 방법을 따�
 
     copy /b nw.exe+app.nw app.exe 
 
-Then, all you have to do is zip app.exe and required DLLs, and distribute them. Yes; this does mean that the app will have a private copy of `node-webkit`, but there's nothing wrong with that. It also means that you will have to create one package for each platform you would like to support, or simply offer the `.nw` alone for the other platforms. 
 그리고 app.exe 과 필요한 DLL 파일을 압축하여 배포하면 됩니다. 예. 이렇게 하면 `nw.js` 의 독잔적 배포가 되겠죠. 하지만 그건 상관하지 않습니다. 이렇게 한다는 것은 각 플랫폼에 하나의 패키지를 배포하거나, 간단하게 `.nw` 파일만 딸랑 배포할 수 있으니까요.
 
 그리고 반드시 `nw.pak` 파일이 `app.exe` 파일과 같이 배포되어야 합니다.
