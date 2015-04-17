@@ -117,12 +117,14 @@ nw.js 을 위한 모듈을 빌드하려면, npm 패키지 설치할 때 알아�
 
 이 ABI 의 차이로 인해 네이티브 모듈은 node.js 와 nw.js 간의 호환성이 **전혀 없습니다**. 즉, nw-gyp로 빌드한 모듈을 node.js 에 구동할 수 없으며, node-gyp 로 빌드한 네이티브 모듈 또한 반대로 nw.js 에서 구동할 수 없다는 뜻이 됩니다.
 
-For example, you cannot use some `node test.js` (or `npm test`) to test an addon-containing module **in Node** if that addon has been built **for node-webkit:** the test will always fail (either with some cryptic error message or with a crash of the whole engine).
+예를 들면, **node.js** 네이티브 모듈이 포함된 앱을 `node test.js` 및 `npm test` 을 통해 구동할 수 있으나, **nw.js** 에 빌드된 네이티브 모듈은 구동되지 않을 것입니다. (양쪽 다 아이러니한 오류를 내거나 엔진이 팅기는 현상이 일어납니다.)
 
-**Important note 1:**   on Windows the engine's executable file **must** have the name `nw.exe` for addons to work (i.e. you cannot rename `nw.exe` if you need any addon-containing modules). They use parts of the engine to sustain their execution.
+**중요사항 1:** 윈도우 배포본에서 네이티브 모듈을 정상적으로 돌리고자 한다면, 핵심 실행 파일인 `nw.exe` 의 파일명을 **절대로** 바꾸지 말아야 합니다. 이는 엔진이 구동을 유지하기 위한 핵심 파일이기 때문입니다.
 
-**Important note 2:**   on Windows it seems to be neccesary to include the full Python's path in the system's `PATH` variable.
+**중요사항 2:** 윈도우에서는 아마 `PATH` 환경변수에 파이썬 런타임 경로가 포함되어야 할 것입니다.
+(주: node-gyp 및 nw-gyp는 파이썬 스크립트를 사용합니다.)
 
-**Important note 3:**   Remember to replace the original `.node` file with your generated one, otherwise the module won't work (because it still points to the original Node.js module instead of using the one compiled for node-webkit).
+**중요사항 3:** nw-gyp 는 node-gyp 에서 빌드된 `.node` 파일을 변경한다는 사실을 잊지 마십시오.
+(node.js 대신 nw.js 을 쓰기 위해 컴파일하는 시스템이기 때문입니다.)
 
-For more information on that matter (including further limitations and known issues), see “[[Build native modules with nw-gyp]]”.
+좀 더 자세한 사항 및 문제는 (제한 사항 및 알려진 문제점 등), “[nw-gyp로 네이티브 모듈 빌드하기](Build-native-modules-with-nw-gyp)” 페이지를 참조하세요.
