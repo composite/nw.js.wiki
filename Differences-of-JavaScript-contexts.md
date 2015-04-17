@@ -16,7 +16,7 @@ nw.js 에 구동하는 node 모듈들은 공유된 컨텍스트에서 돌아갑�
 
 만약 `<script src="...">` 태그나 jQuery의 [`$.getScript()`](http://api.jquery.com/jQuery.getScript/) 같은 동적 스크립트 기능을 사용할 경우, 해당 윈도우에만 범위를 가진 컨텍스트가 정의됩니다.
 
-만약 모듈이 [매니페스트 파일](Manifest-format)에 정의된 [`"node-main"`](node-main) 필드에 스크립트를 첨부할 경우, 처음에는 Node 컨텍스트에서 실행되지만, 앱이 실행된 이후 `window` 컨텍스트에서 실행됩니다. (자세한 사항은 “[node-main](https://github.com/rogerwang/node-webkit/wiki/node-main)” 페이지를 참고하세요.)
+만약 모듈이 [매니페스트 파일](Manifest-format)에 정의된 [`"node-main"`](node-main) 필드에 스크립트를 첨부할 경우, 처음에는 Node 컨텍스트에서 실행되지만, 앱이 초기화된 후 `window` 컨텍스트에서 실행됩니다. (자세한 사항은 “[node-main](https://github.com/rogerwang/node-webkit/wiki/node-main)” 페이지를 참고하세요.)
 
 ## Node 컨텍스트의 기능 및 한계
 
@@ -26,7 +26,6 @@ node.js 의 `global` 객체는 Node 컨텍스트의 최상위 객체입니다. �
 
 또한 이는 `alert()`(엄밀히 `window.alert()` 메소드) 함수를 의지하면서 디버깅이 어려울 수 있습니다. 하지만 `console.log()` 같은 `console` 객체는 웹킷 엔진의 `console` 로 전달됩니다. 이는 “[개발자 도구](Debugging-with-devtools)” 페이지 “콘솔” 탭에 기재되어 있습니다.
 
-You cannot use `require('nw.gui')` (to access the node-webkit's [GUI API](https://github.com/rogerwang/node-webkit/wiki/API-Overview-and-Notices)) from the Node's context, because there's no GUI outside of a window.
 Node 컨텍스트 내에서는 `require('nw.gui')`(nw.js 의 [GUI API](API-Overview-and-Notices) 접근을 위한) 루틴을 실해할 수 없습니다. Node 컨텍스트 내에서는 GUI 윈도우가 없기 때문입니다.
 
 브라우저에서 지원하는 기능 (`Worker` 나 `WebSocket` 인터페이스) 또한 Node 컨텍스트에서 지원하지 않습니다.
