@@ -1,71 +1,73 @@
-Different windows of a node-webkit-based application have different JavaScript contexts, i.e. each window has its own global object and its own set of global constructors (such as `Array` or `Object`).
+nw.js 기반 Window 객체와 일반 자바스크립트 컨텍스트는 차이점이 있습니다. 예를 들면, 각 윈도우는 각각의 전역 컨텍스트를 지니며 각각의 전역 생성자를 지니고 있습니다. (`Array` 나 `Object` 등.)
 
-That's common practice among web browsers. It's a good thing because, for example:
+이게 웹 브라우저의 일반적인 관행이지만, 이렇게 하는게 더 좋습니다. 왜냐하면,
 
-* when an object's prototype is replaced or augmented by some library (such as [Prototype](http://prototypejs.org/)) or a simpler script, the analogous objects in other windows are unaffected nevertheless;
+* 객체의 프로토타입이 특정 라이브러리([Prototype](http://prototypejs.org/))나 특정 스크립트에 변경되거나 확장되어도 다른 윈도우에 전혀 영향을 받지 않습니다.
 
-* when a programmer makes a mistake (such as [missing `new` before a poorly written constructor](http://ejohn.org/blog/simple-class-instantiation/)) and the bug affects (pollutes) the global scope, it still cannot affect larger areas (several windows);
+* 개발자가 전역 스코프를 변조하는 실수([`new` 가 빠진 잘못된 생성자](http://ejohn.org/blog/simple-class-instantiation/) 참조)를 저질러도 다른 윈도우에 큰 영향이 가지 않습니다.
 
-* malicious applications cannot access confidential data structures in other windows.
+* 악성 앱이라 해도 다른 윈도우에 있는 보안적인 데이터 구조에 접근할 수 없습니다.
 
-Node modules in node-webkit run in their own shared Node context. (Shared by default; however, you may explicitly add `'new-instance': true` to the options of [`Window.open`](https://github.com/rogerwang/node-webkit/wiki/Window#openurl-options) if you need your new window to have a separate Node.js context.)
+nw.js 에 구동하는 node 모듈들은 공유된 컨텍스트에서 돌아갑니다. (기본적으로 공유되었으나, 만약 분리된 컨텍스트 단위를 원한다면 `Window.open` 메소드 속성 인자에 `'new-instance': true` 필드 첨부하면 됩니다.)
 
-## Determining the context of a script
+## 스크립트의 컨텍스트 정의
 
-If the `require()` method (of Node.js [modules API](http://nodejs.org/docs/latest/api/modules.html)) is used, then the required module runs in the Node's context. (When you call the `require()` function or a function from some required module, the JS engine enters the Node's context and leaves it after the function returns.)
+`require()` (Node.js 의 [modules API](http://nodejs.org/docs/latest/api/modules.html)) 함수를 사용하여 스크립트를 첨부하면 Node 컨텍스트로 간주됩니다. (`require()`가 사용된 하위 모듈 모두 Node.js 컨텍스트를 엔진에서 처리한 후, 반환한 다음, 종료됩니다.)
 
-If HTML `<script src="...">` element (or jQuery's [`$.getScript()`](http://api.jquery.com/jQuery.getScript/), or any other similar method) is used in some window, then the script runs in the context of that window.
+만약 `<script src="...">` 태그나 jQuery의 [`$.getScript()`](http://api.jquery.com/jQuery.getScript/) 같은 동적 스크립트 기능을 사용할 경우, 해당 윈도우에만 범위를 가진 컨텍스트가 정의됩니다.
 
-If the module is given as the value of the [`"node-main"`](https://github.com/rogerwang/node-webkit/wiki/node-main) property of the application's [manifest file](https://github.com/rogerwang/node-webkit/wiki/Manifest-format), then the module runs in the Node's context but later has access to the `window` object. (See the “[node-main](https://github.com/rogerwang/node-webkit/wiki/node-main)” article for details.)
+만약 모듈이 [매니페스트 파일](Manifest-format)에 정의된 [`"node-main"`](node-main) 필드에 스크립트를 첨부할 경우, 처음에는 Node 컨텍스트에서 실행되지만, 앱이 실행된 이후 `window` 컨텍스트에서 실행됩니다. (자세한 사항은 “[node-main](https://github.com/rogerwang/node-webkit/wiki/node-main)” 페이지를 참고하세요.)
 
-## Features and limitations of the Node's context
+## Node 컨텍스트의 기능 및 한계
 
-Scripts running in the Node's context may use `__dirname` variable to read the path of their file's directory.
+Node 컨텍스트는 현재 스크립트 파일이 소속된 폴더경로를 가져오는 `__dirname` 변수를 사용할 수 있습니다.
 
-The Node.js `global` object is the global object in the Node's context. Any WebKit window's `window` object is not the global object and even is not implicitly available in the Node's context (the special case of [node-main](https://github.com/rogerwang/node-webkit/wiki/node-main) is the only exception), i.e. you have to (explicitly) pass the `window` object to your module's function if you need to access it.
+node.js 의 `global` 객체는 Node 컨텍스트의 최상위 객체입니다. 모든 웹킷 기반 윈도우의 `window` 객체는 전역 객체가 아니며 Node 컨텍스트에서 암묵적으로 접근할 수 없습니다. (이는 [node-main](https://github.com/rogerwang/node-webkit/wiki/node-main) 페이지의 특이한 예외사항입니다.) 예를 들면, 모듈 내에 `window` 객체에 접근하려면 함수 인자 등으로 명시적으로 받아내어야 합니다.
 
-That also means you cannot rely on `alert()` (which is actually `window.alert()`) for debugging. You may, however, use `console.log()`; its output (and the output of other similar methods such as `console.warn()` and `console.error()`) is redirected to WebKit's console. You may see it in your “[Developer Tools](Debugging-with-devtools)” window (on its “Console” tab).
+또한 이는 `alert()`(엄밀히 `window.alert()` 메소드) 함수를 의지하면서 디버깅이 어려울 수 있습니다. 하지만 `console.log()` 같은 `console` 객체는 웹킷 엔진의 `console` 로 전달됩니다. 이는 “[개발자 도구](Debugging-with-devtools)” 페이지 “콘솔” 탭에 기재되어 있습니다.
 
 You cannot use `require('nw.gui')` (to access the node-webkit's [GUI API](https://github.com/rogerwang/node-webkit/wiki/API-Overview-and-Notices)) from the Node's context, because there's no GUI outside of a window.
+Node 컨텍스트 내에서는 `require('nw.gui')`(nw.js 의 [GUI API](API-Overview-and-Notices) 접근을 위한) 루틴을 실해할 수 없습니다. Node 컨텍스트 내에서는 GUI 윈도우가 없기 때문입니다.
 
-Some other browser features (such as `Worker` and `WebSocket` interfaces) are also unavailable in the Node's context.
+브라우저에서 지원하는 기능 (`Worker` 나 `WebSocket` 인터페이스) 또한 Node 컨텍스트에서 지원하지 않습니다.
 
-## Resolving relative paths to other scripts
-Relative paths in webkit context are resolved according to path of main HTML file (like all browsers do). Relative paths in node modules are resolved according to path of that module (like node.js always do). Just remember in which context you are.
+## 다른 스크립트의 상대 경로 취득하기
 
-For example if we have file `/myApp/main.html`:
+웹킷 컨텍스트에 정의된 상대경로는 해당 HTML 파일이 있는 폴더의 기준으로 잡습니다 (모든 브라우저에서도). node 모듈에 대한 상대 경로는 해당 모듈이 있는 폴더의 기준으로 잡는 다는 것(node.js 가 항상 그렇죠.)이 다르니 이것을 기억해 주십시오.
+
+예를 들면 `/myApp/main.html` 파일을 아래와 같이 작성합니다.
 ```html
 <html>
   <head>
-    <!-- will be resolved according to this html file path -->
+    <!-- 이 스크립트는 현재 HTML 파일의 상대 경로로 찾을 겁니다. -->
     <script src="components/myComponent.js"></script>
   </head>
   <body>
     <script>
-      // will be resolved according to this html file path
+      // 이 파일은 이 스크립트가 포함된 HTML 파일의 상대 경로로 잡아낼 겁니다.
       var hello = require('./libs/myLib');
-      // __dirname is not defined in webkit context, this is only node.js thing
+      // __dirname 변수는 웹킷 스크립트에 없습니다. node.js 모듈 내에서만 사용 가능합니다.
       console.log(__dirname); // undefined
     </script>
   </body>
 </html>
 ```
-In file `/myApp/components/myComponent.js` we can do this:
+`/myApp/components/myComponent.js` 파일에 다음과 같이 작성할 수 있습니다.
 ```javascript
-// we are still in webkit context, so paths are still resolved according to main.html
+// 이 파일은 웹킷 컨텍스트에 돌아가기 때문에 이 파일을 첨부한 HTML 파일을 기준으로 상대 경로를 잡습니다. 즉, 위 main.html 기준이 되는 거죠.
 
-var something = require('./util.js'); // will look for file /myApp/util.js NOT for /myApp/components/util.js
+var something = require('./util.js'); // 이 파일은 /myApp/util.js 경로 기준으로 잡고 /myApp/components/util.js 경로에서 기준잡지 않습니다.
 
-// __dirname still not defined
+// __dirname 변수는 여전히 정의되지 않습니다.
 console.log(__dirname); // undefined
 ```
-In file `/myApp/libs/myLib.js` we can do this:
+그리고 `/myApp/libs/myLib.js` 파일은 이렇게 작성할 수 있습니다.
 ```javascript
-// here we are in node.js context, so paths are resolved according to this file
+// 이 파일은 Node 컨텍스트에서 구동됩니다. 이제 이 파일이 소속된 경로 기준으로 상대 경로를 잡게 됩니다.
 
-var something = require('./otherUtil.js'); // will look for file /myApp/libs/otherUtil.js
+var something = require('./otherUtil.js'); // 이 파일은 /myApp/libs/otherUtil.js 경로를 기준으로 잡습니다.
 
-// __dirname is defined
+// __dirname 변수가 정의되었습니다.
 console.log(__dirname); // '/myApp/libs'
 ```
 
