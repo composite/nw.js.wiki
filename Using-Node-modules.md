@@ -90,7 +90,7 @@ var async=require('async');
 
 ## C/C++ 로 이루어진 네이티브 타사 모듈
 
-For modules containing [C/C++ 확장](http://nodejs.org/docs/latest/api/addons.html)이 포함된 모듈의 상황이라면 얘기가 좀 달라집니다. 조금 복잡해지죠. 왜냐면 nw.js의 ABI(앱 이진 인터페이스; application binary interface)와 nw.js ABI 구조에 조금 차이가 있기 때문입니다.
+[C/C++ 확장](http://nodejs.org/docs/latest/api/addons.html)이 포함된 모듈의 상황이라면 얘기가 좀 달라집니다. 조금 복잡해지죠. 왜냐면 nw.js의 ABI(앱 이진 인터페이스; application binary interface)와 nw.js ABI 구조에 조금 차이가 있기 때문입니다.
 
 node.js 에서 `npm install` 이렇게 모듈을 설치하면 `npm` 은 자체 내장된 [`node-gyp`](https://github.com/TooTallNate/node-gyp) 을 통하여 소스를 빌드할 것입니다.
 
