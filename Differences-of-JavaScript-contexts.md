@@ -70,37 +70,40 @@ var something = require('./otherUtil.js'); // 이 파일은 /myApp/libs/otherUti
 console.log(__dirname); // '/myApp/libs'
 ```
 
-## Working around differences of contexts
+## 컨텍스트의 진행과정 중 문제점
 
-While differences of contexts are generally benefitial, sometimes they may constitute a problem in your (or some other person's) code, and a need for a workaround arises.
+컨텍스트가 일반적으로 이득인 점으로 볼 때, 어쩔 때는 어느 누군가의 코드에 따라 문제가 발생할 수 있습니다. 그리고 이를 대처할 점이 필요하게 됩니다.
 
-The most common cause for such problems is the behaviour of the `instanceof` operator in JavaScript. As you may [see in MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/instanceof), the operation `someValue instanceof someConstructor` tests whether an object has in its prototype chain the `prototype` property of the given constructor. However, if `someValue` is passed from a different JavaScript context, then it has its own line of ancestor objects, and the `someValue instanceof someConstructor` check fails inevitably.
+가장 흔히 발생하는 문제는 `instanceof` 표현식입니다. [모질라 개발자 네트워크](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/instanceof)를 보셨다면, `someValue instanceof someConstructor` 식이 해당 생성자의 프로토타입이 확인하고자 하는 식에 잘 부여되는지 확인할 겁니다. 하지만 `someValue` 가 다른 컨텍스트에 속해 있다면, 상위 객체가 해당 라인에 있다 해도 `someValue instanceof someConstructor` 식이 필연적으로 실패하게 됩니다.
 
-For example, a simple check `someValue instanceof Array` cannot determine if a variable's value is an array's if it's passed from another context (see “[Determining with absolute accuracy whether or not a JavaScript object is an array](http://web.mit.edu/jwalden/www/isArray.html)” for details).
+예를 들면, `someValue instanceof Array`가 반드시 해당 값이 배열인지 다른 컨텍스트에서는 확인할 수가 없습니다. (자세한 내용은 “[가장 확실하게 해당 자바스크립트 객체가 배열인지 아닌지 확인하기](http://web.mit.edu/jwalden/www/isArray.html)” 문서를 참고하세요.)
 
-The same problem arises when the `.constructor` property is checked directly (for example, when `someValue.constructor === Array` is used instead of `someValue instanceof Array`).
+이와 같은 문제가 또 있는데, `.constructor` 속성을 바로 체크하는 식입니다.
+(예를 들면, `someValue instanceof Array` 대신에 `someValue.constructor === Array` 식을 쓸 때)
 
-The following constructors are children of the context-dependent global object, and thus their instances are affected:
+다음 생성자들이 모두 컨텍스트에 종속된 전역 객체이며, 이들에게 영향을 받습니다.
 
-* **Standard object types:** `Array`, `Boolean`, `Date`, `Function`, `Number`, `Object`, `RegExp`, `String`.
+* **표준 객체 형식:** `Array`, `Boolean`, `Date`, `Function`, `Number`, `Object`, `RegExp`, `String`.
 
-* **Typed array types:** `ArrayBuffer`, `DataView`, `Float32Array`, `Float64Array`, `Int16Array`, `Int32Array`, `Int8Array`, `Uint16Array`, `Uint32Array`, `Uint8Array`.
+* **형식성 배열 형식:** `ArrayBuffer`, `DataView`, `Float32Array`, `Float64Array`, `Int16Array`, `Int32Array`, `Int8Array`, `Uint16Array`, `Uint32Array`, `Uint8Array`.
 
-* **Error types:** `Error`, `EvalError`, `RangeError`, `ReferenceError`, `SyntaxError`, `TypeError`, `URIError`.
+* **오류 객체:** `Error`, `EvalError`, `RangeError`, `ReferenceError`, `SyntaxError`, `TypeError`, `URIError`.
 
-There are several ways to work around this problem.
+이들이 여러 방법으로 문제를 일으킬 겁니다.
 
-### Avoiding instanceof
+### instanceof 쓰지 않기
 
-The easiest way to prevent context-related problems is to avoid using `instanceof` when a value may come from another JavaScript context. For example, you may use [`Array.isArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/isArray) method to check whether a value is an array, and that method works reliably across contexts.
+가장 쉬운 컨텍스트 관련 문제는 바로 `instanceof` 식을 다른 컨텍스트에서 안쓰는 방법이 되겠습니다. 예를 들면, [`Array.isArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/isArray) 메소드를 통해 해당 객체가 배열인지 아닌지 컨텍스트에 구애받지 않고 확인할 수 있습니다.
 
-However, if such a convenient alternate method is not readily available, or when you face a problem in someone other's (not your own) code and patching that would need a hassle, then another workaround is necessary.
+그러나, 이런 대체 방법이 어렵거나 다른 사람의 코드에서 발생해서 다른 생성자로 인해 발생된 문제를 해결할 경우 다른 방법이 필요하겠습니다.
 
-### Using a constructor from the other context
+### 생성자를 다른 컨텍스트에서 사용하기
 
 When you foresee passing a value to some other context, you may providently use a constructor from that context in order to construct your value. The value then would easily pass any `instanceof` checks in that context.
+어떤 값이 다른 컨텍스트에서 올 때를 예상했다면, 값의 생성자를 선견지명으로 생성하여 `instanceof` 식을 쉽게 사용하여 확인할 수 있습니다.
 
-For example, the well-known [`async`](https://github.com/caolan/async) module used (in [its code](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js) dated 2013-05-20; it was fixed later) numerous `.constructor` checks (in lines [472](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js#L472), [505](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js#L505), [545](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js#L545), [675](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js#L675), [752](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js#L752)) and thus failed whenever it encountered an array from another context. For example, if you run the following code from a node-webkit's window context,
+예를 들면, 가장 많이 쓰는 [`async`](https://github.com/caolan/async) 모듈에서 (in [its code](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js) 2013-05-20 에 사용한 코드를 보면; 이미 수정된 코드지만.) `.constructor` 를 사용하여 체크하게 됩니다. (다른 줄 [472](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js#L472), [505](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js#L505), [545](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js#L545), [675](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js#L675), [752](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js#L752))
+게다가 다른 컨텍스트에서 보낸 배열일 경우 실패하게 됩니다. 예를 들면, 아래 코드의 window 컨텍스트 안에 이런 식으로 코딩한다면요.
 
 ```js
 require('async').waterfall([
@@ -122,9 +125,9 @@ require('async').waterfall([
    console.log(result);
 });
 ```
-it throws the `Error: First argument to waterfall must be an array of functions` (erroneously thinking it's not an array).
+이 코드는 `오류: waterfall 의 첫번째 인자가 반드시 함수 배열이어야 합니다.` 오류를 전달합니다. (배열로 생각 안한다는 게 오류로 생각하시겠지만.)
 
-Using the [`nwglobal`](https://github.com/Mithgol/nwglobal) module, you may access the Node's context's `Array` constructor and rewrite the above code:
+[`nwglobal`](https://github.com/Mithgol/nwglobal) 모듈을 사용하여 node 컨텍스트에서 `Array` 객체에 접근하여 다음과 같이 고칠 수 있습니다.
 
 ```js
 require('async').waterfall( require('nwglobal').Array(
@@ -147,7 +150,7 @@ require('async').waterfall( require('nwglobal').Array(
 });
 ```
 
-It makes the `async` module happy.
+이걸로 `async` 모듈을 행복하게 사용하게 해줄 것입니다.
 
 However, in some cases you cannot (or won't) use the constructor directly to create your value. (For example, as you may [see in MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function), using the `Function` constructor is less efficient than declaring a function, and it also does not create a closure.) In such cases another workaround is necessary.
 
