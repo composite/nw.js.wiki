@@ -158,7 +158,6 @@ require('async').waterfall( require('nwglobal').Array(
 
 비표준이지만 많이 쓰는 `__proto__` 속성은 ([MDN 참조](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/proto)) 특정 객체의 내부 “&#91;&#91;Prototype&#93;&#93;” 속성을 변경하는 역할을 합니다. (해당 생성자의 내부 구조도 포함)
 
-When you foresee passing a value to some other context, you may providently replace the value's `__proto__` property with a constructor from that context. The value then would easily pass any `instanceof` checks in that context.
 값이 다른 컨텍스트에서 왔다는 걸 가정했을 때, 값의 `__proto__` 속성을 해당 컨텍스트를 예상하고 바꿔야 `instanceof` 식으로 해당 생성자에서 생성됐는지 쉽게 확인할 수 있겠습니다.
 
 흔히 쓰는 [`async`](https://github.com/caolan/async) 모듈을 예로 들면,
@@ -245,7 +244,6 @@ require('async').auto({
 
 ## node.js 의 setImmediate 함수 자제
 
-Switching between WebKit's and Node's contexts takes some time.
 웹킷과 노드 컨텍스트 간 교환에는 약간의 시간이 소요됩니다.
 
 대부분의 경우 이 지연이 큰 문제를 야기하지는 않습니다. 하지만 웹킷 컨텍스트에서 간단히 함수 실행을 지연시키는 행위 (같은 *[hot spot](http://www.catb.org/jargon/html/H/hot-spot.html)* 함수 실행이 수백 번 지연할 경우. 예를 들면 웹킷에 500개의 표현할 객체가 있고 이게 윈도우에서 다시 그려질 때 사용자는 잠시 각 객체가 빈 화면을 무심코 본 후 나타나는 모습을 사용자가 지켜봐야 겠습니다.) 그때 노드의 [`setImmediate`](http://nodejs.org/docs/latest/api/timers.html#timers_setimmediate_callback_arg) 함수가 실제로 여러분이 경험한 "즉시"란 단어를 그나마 떠오르게 해 줄 것입니다.
@@ -259,7 +257,7 @@ Switching between WebKit's and Node's contexts takes some time.
    var timeouts = [];
    var messageName = "zero-timeout-message";
 
-   // setTimeout 과 비슷하지만 함수 인자만 받습니다. Like setTimeout, but only takes a function argument.
+   // setTimeout 과 비슷하지만 함수 인자만 받습니다.
    // 여기서는 지연 시간과 함수 인자를 전달할 수 없습니다. 시간은 항상 0이니까요.
    // (만약 전달할 인자가 필요하다면 클로저 내에 있으면 됩니다.)
    function setZeroTimeout(fn) {
