@@ -152,15 +152,18 @@ require('async').waterfall( require('nwglobal').Array(
 
 이걸로 `async` 모듈을 행복하게 사용하게 해줄 것입니다.
 
-However, in some cases you cannot (or won't) use the constructor directly to create your value. (For example, as you may [see in MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function), using the `Function` constructor is less efficient than declaring a function, and it also does not create a closure.) In such cases another workaround is necessary.
+그러나, 몇몇의 경우는 값으로부터 해당 생성자를 바로 추출할 수 없습니다. (예를 들어 [MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function)에 의하면, 일반적인 함수 정의가 `Function` 생성자를 통해 생성하는 것보다 컨텍스트에 의한 영향이 적고 클로저를 만들지 않습니다.) 이런 경우에 다른 방법을 써야 겠죠.
 
-### Replacing `__proto__`
+### `__proto__` 대체하기
 
-The non-standard (but widely implemented) `__proto__` property of an object can be used (as you may [see in MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/proto)) to change the object's internal “&#91;&#91;Prototype&#93;&#93;” property (initially containing the prototype of its constructor).
+비표준이지만 많이 쓰는 `__proto__` 속성은 ([MDN 참조](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/proto)) 특정 객체의 내부 “&#91;&#91;Prototype&#93;&#93;” 속성을 변경하는 역할을 합니다. (해당 생성자의 내부 구조도 포함)
 
 When you foresee passing a value to some other context, you may providently replace the value's `__proto__` property with a constructor from that context. The value then would easily pass any `instanceof` checks in that context.
+값이 다른 컨텍스트에서 왔다는 걸 가정했을 때, 값의 `__proto__` 속성을 해당 컨텍스트를 예상하고 바꿔야 `instanceof` 식으로 해당 생성자에서 생성됐는지 쉽게 확인할 수 있겠습니다.
 
-For example, the well-known [`async`](https://github.com/caolan/async) module used (in [its code](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js) dated 2013-05-20; it was fixed later) an `instanceof Function` check ([on line 428](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js#L428)) and thus it failed whenever it encountered a function from another context. For example, if you run the following code from a node-webkit's window context,
+흔히 쓰는 [`async`](https://github.com/caolan/async) 모듈을 예로 들면,
+(2013-05-20 당시 작성된 [코드](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js) 참조, 지금은 고쳐짐.)
+`instanceof Function` 식으로 함수 체크를 시행했는데, ([428줄](https://github.com/caolan/async/blob/d8601a17ab0bc6a1572227998b6e9182637f37b6/lib/async.js#L428)) 이 식이 다른 컨텍스트에서 온 값일 경우 확인을 못하게 됩니다. 예를 들어 아래 코드를 window 컨텍스트에서 작성하면,
 
 ```js
 var getData = function (callback) {
@@ -196,9 +199,9 @@ require('async').auto({
 });
 ```
 
-it throws the `has no method slice` error (erroneously thinking that the given value is not a function and thus it has to be an array, and then attempting to slice that “array”).
+이 코드는 `객체에 slice 메소드가 없습니다` 오류를 뱉게 됩니다. (받아낸 값이 함수가 아니고 배열이라 배열의 `slice` 함수를 실행할 줄 알겠죠.)
 
-Using the [`nwglobal`](https://github.com/Mithgol/nwglobal) module, you may access the Node's context's `Function` constructor and rewrite the above code:
+[`nwglobal`](https://github.com/Mithgol/nwglobal) 모듈로 Node 컨텍스트의 `Function` 생성자를 사용하여 아래와 같이 수정합니다.
 
 ```js
 var getData = function (callback) {
@@ -238,26 +241,27 @@ require('async').auto({
 });
 ```
 
-It makes the `async` module happy.
+또다시 `async` 모듈 코딩이 즐거워졌습니다.
 
-## Avoiding Node's setImmediate
+## node.js 의 setImmediate 함수 자제
 
 Switching between WebKit's and Node's contexts takes some time.
+웹킷과 노드 컨텍스트 간 교환에는 약간의 시간이 소요됩니다.
 
-In most cases this delay does not constitute a serious problem, but if you are in a WebKit's context and you are simply deferring some function's execution (in some *[hot spot](http://www.catb.org/jargon/html/H/hot-spot.html)* where the same function is likely to be deferred hundreds of times; for example, when you draw some 500 objects giving the WebKit its chance to redraw the window after each object's appearance rather than forcing the user to stare on a blank screen mindlessly), then using Node's [`setImmediate`](http://nodejs.org/docs/latest/api/timers.html#timers_setimmediate_callback_arg) (exported from some Node.js module) can actually become less “immediate” than you would be happy to experience.
+대부분의 경우 이 지연이 큰 문제를 야기하지는 않습니다. 하지만 웹킷 컨텍스트에서 간단히 함수 실행을 지연시키는 행위 (같은 *[hot spot](http://www.catb.org/jargon/html/H/hot-spot.html)* 함수 실행이 수백 번 지연할 경우. 예를 들면 웹킷에 500개의 표현할 객체가 있고 이게 윈도우에서 다시 그려질 때 사용자는 잠시 각 객체가 빈 화면을 무심코 본 후 나타나는 모습을 사용자가 지켜봐야 겠습니다.) 그때 노드의 [`setImmediate`](http://nodejs.org/docs/latest/api/timers.html#timers_setimmediate_callback_arg) 함수가 실제로 여러분이 경험한 "즉시"란 단어를 그나마 떠오르게 해 줄 것입니다.
 
-To work around this problem it's usually enough to define (in WebKit's context) and use David Baron's [`setZeroTimeout`](http://dbaron.org/log/20100309-faster-timeouts) function instead of Node's `setImmediate`.
+이 함수의 전반적인 사용을 (특히 웹킷 컨텍스트에서) 꾀한다면 Node의 `setImmediate` 대신 David Baron 씨가 구현한 [`setZeroTimeout`](http://dbaron.org/log/20100309-faster-timeouts) 함수로 효과를 볼 수 있습니다.
 
 ```js
-// Only add setZeroTimeout to the window object, and hide
-// everything else in a closure.
+// setZeroTimeout 함수를 윈도우 객체에만 넣고,
+// 나머지는 클로저에 모두 숨깁니다.
 (function() {
    var timeouts = [];
    var messageName = "zero-timeout-message";
 
-   // Like setTimeout, but only takes a function argument.
-   // There's no time argument (always 0) and no function's arguments
-   // (you have to use a closure if such arguments are necessary).
+   // setTimeout 과 비슷하지만 함수 인자만 받습니다. Like setTimeout, but only takes a function argument.
+   // 여기서는 지연 시간과 함수 인자를 전달할 수 없습니다. 시간은 항상 0이니까요.
+   // (만약 전달할 인자가 필요하다면 클로저 내에 있으면 됩니다.)
    function setZeroTimeout(fn) {
       timeouts.push(fn);
       window.postMessage(messageName, "*");
@@ -275,9 +279,9 @@ To work around this problem it's usually enough to define (in WebKit's conte
 
    window.addEventListener("message", handleMessage, true);
 
-   // Add the one thing we want added to the window object.
+   // 이제 우리가 원하던 걸 윈도우 객체에 넣습니다.
    window.setZeroTimeout = setZeroTimeout;
 })();
 ```
 
-Using standard [`window.setTimeout(yourFunction, 0)`](https://developer.mozilla.org/en-US/docs/Web/API/Window.setTimeout) is less efficient because [HTML5 standard](http://www.whatwg.org/specs/web-apps/current-work/multipage/timers.html#timers) defines its minimal timeout as **4 milliseconds** even if `0` is given (i.e. even if you use `setTimeout` only 250 times, you already get a whole second of extra delay in your application).
+표준 함수인 [`window.setTimeout(yourFunction, 0)`](https://developer.mozilla.org/en-US/docs/Web/API/Window.setTimeout) 함수에 시간 인자를 `0`으로 넣으면 효과가 덜 한데, 이는 지연 시간이 0일 경우 최소 지연 시간을 **4 밀리초**로 설정하는 [HTML5 표준](http://www.whatwg.org/specs/web-apps/current-work/multipage/timers.html#timers) 때문입니다. (예를 들어 `setTimeout` 함수를 250번만 사용한다 해도 여러분 앱은 그보다 더 한 시간을 지연한 결과를 보게 될 겁니다.)
