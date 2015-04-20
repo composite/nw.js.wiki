@@ -6,7 +6,7 @@ This wiki is for help to using nw.js for Korean users/developers.
 ## 사용자 코너
 
 
-**둘러보기:** *거의 완료*
+**둘러보기:** *모두 완료*
 * [기능 목록](wiki/Features-list)
 * [nw.js 시작하기](wiki/Getting-Started-with-nw.js)
 * [nw.js 튜토리얼](wiki/Tutorials-on-nw.js)
@@ -14,7 +14,7 @@ This wiki is for help to using nw.js for Korean users/developers.
 * [앱 실행하는 방법](wiki/How-to-run-apps)
 * [패키징하고 배포하기](wiki/How-to-package-and-distribute-your-apps)
 * [node.js 모듈 사용](wiki/Using-Node-modules)
-* [Javascript 컨텍스트와 비교](wiki/Differences-of-JavaScript-contexts) *번역 진행중*
+* [Javascript 컨텍스트와 비교](wiki/Differences-of-JavaScript-contexts)
 * [문제해결](wiki/Troubleshooting)
 * [보안](wiki/Security)
 * [샘플 앱](https://github.com/zcbenz/nw-sample-apps)
