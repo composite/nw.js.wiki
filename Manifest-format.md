@@ -1,6 +1,6 @@
-Every app package should contain a manifest file named `package.json`, it will tell `node-webkit` how to open the app and control how the browser behaves.
+모든 앱 패키지에는 반드시 `package.json` 라는 파일이 들어가 있어야 합니다. 이는 `nw.js`가 앱을 어떻게 컨트롤 하고 브라우징을 처리하는지 전달하는 요소가 됩니다.
 
-## Quick Start
+## 빠른 시작
 
 ```json
 {
@@ -28,37 +28,39 @@ Every app package should contain a manifest file named `package.json`, it will t
 }
 ```
 
-## Basic Format
+## 기본 형식
 
-`package.json` should be written in the format of [JSON](http://www.json.org/).
+`package.json` 파일의 형식은 [JSON](http://www.json.org/) 형식을 따라야 합니다.
 
-## Required Fields
+## 필수 항목
 
-Each package must provide all the following fields in its package descriptor file:
+각 패키지에는 아래 항목에 패키지 설명 파일에 반드시 들어가야 합니다.
 
 ### main
-*(string)* which page should be opened when `node-webkit` starts.
+*(string)* `nw.js`가 시작시 먼저 표시할 페이지를 정의합니다.
 
-You can specify a URL here. You can also specify just a filename (such as `index.html`) or a path (relative to the directory where your `package.json` resides).
+여기에 URL 주소를 입력하거나 그냥 파일 이름(`index.html` 등)을 입력하거나, 아니면 경로를 입력하면 됩니다. (상대 경로 지정 시 기준은 `package.json` 파일입니다.)
 
-Note that you should not use parameters after a filename (such as `index.html?foo=bar`) because they'll be treated as parts of the file's path (for example, `index.html?foo=bar/baz` is a file `baz` in a directory named `index.html?foo=bar`) and that's probably not what you expect. When you need to pass some parameters to a local application, use a URL with the [[App protocol]].
+
+반드시 참고해야 할 사항이 있다면, 파일이름 이후에 파라미터가 들어가면(`index.html?foo=bar` 등) 안됩니다. 이유는 URL 방식이 아닐 경우 순수 파일 경로로 지정하게 되기 때문입니다. (예를 들면, `index.html?foo=bar/baz` 경로는 named `index.html?foo=bar` 디렉터리의 `baz` 파일로 간주됩니다.) 이로 인해 뜻하지 않은 경로 설정이 될 수도 있습니다. 만약 내부 경로에 파라미터를 보내고 싶다면, [앱 프로토콜](App protocol) 을 이용한 URL 방식으로 정의하세요.
 
 ### name 
-*(string)* the name of the package. This must be a unique, lowercase alpha-numeric name without spaces. It may include "." or "_" or "-" characters. It is otherwise opaque. 
+*(string)* 패키지를 식별할 이름입니다. 반드시 유일해야 하며, 소문자와 숫자로 공백이 없어야 합니다. ".", "_", "-" 문자도 들어갈 수 있으며 이 외 문자는 무시됩니다.
 
-`name` should be globally unique since `node-webkit` will store app's data under the directory named `name`.
+`name` 항목은 반드시 `nw.js` 로부터 전역으로 유일해야 앱 데이터가 `name` 항목 폴더로 중복 없이 저장됩니다.
 
-## Features Control Fields
+## 기능 조정 항목
 
 Following fields control which features `node-webkit` should provide and how `node-webkit` should open the main window.
+해당 항목들은 `nw.js` 에서 메인 윈도우를 제어하는 방법을 제공하는 항목들입니다.
 
 ### nodejs
-*(boolean)* set `nodejs` to false will disable Node support in WebKit.
+*(boolean)* `nodejs` 항목을 `false` 로 지정 시 앱 내에 `node.js` 기능을 제거합니다.
 
 ### node-main
-_since v0.3.1_
+_v0.3.1 부터 지원_
 
-*(string)* specify the path to a node.js script file, it will be executed on startup in Node context. This script will have same runtime environment with normal node.js binary. The script is ensured to run before the first DOM window load starting from v0.3.3. [See here](node-main) for more information.
+*(string)* `node.js` 스크립트 파일을 지정합니다. 이는 Node 컨텍스트 상에서 최초로 실행됩니다. 이 스크립트는 보통 `node.js` 바이너리와 같은 런타임 환경에서 동작되는데, v0.3.3 부터는 윈도우 초기화 전에 스크립트가 실행됩니다. 자세한 내용은 [여기](node-main)를 참고하세요. 
 
 ### single-instance
 *(boolean)* by default node-webkit only allows one instance of your app if your app is a standalone package (packaged with instructions of [[How to package and distribute your apps]]), if you want to allow multiple instances of your app running at the same time, specify this to `false`.  
