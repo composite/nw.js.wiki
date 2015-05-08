@@ -51,7 +51,6 @@
 
 ## 기능 조정 항목
 
-Following fields control which features `node-webkit` should provide and how `node-webkit` should open the main window.
 해당 항목들은 `nw.js` 에서 메인 윈도우를 제어하는 방법을 제공하는 항목들입니다.
 
 ### nodejs
@@ -63,46 +62,47 @@ _v0.3.1 부터 지원_
 *(string)* `node.js` 스크립트 파일을 지정합니다. 이는 Node 컨텍스트 상에서 최초로 실행됩니다. 이 스크립트는 보통 `node.js` 바이너리와 같은 런타임 환경에서 동작되는데, v0.3.3 부터는 윈도우 초기화 전에 스크립트가 실행됩니다. 자세한 내용은 [여기](node-main)를 참고하세요. 
 
 ### single-instance
-*(boolean)* by default node-webkit only allows one instance of your app if your app is a standalone package (packaged with instructions of [[How to package and distribute your apps]]), if you want to allow multiple instances of your app running at the same time, specify this to `false`.  
-Starting from v0.10.0-rc1, it's also effective if your application is started from unpacked folders.
+기본적으로 nw.js 앱은 패키지당 한 인스턴스만 허용합니다. 즉, 중복 실행을 허용하지 않습니다([앱을 패키징하고 배포하기](How to package and distribute your apps) 화면을 참고하세요.). 만약 패키지 하나에 중복 실행을 허용하고자 한다면 이 항목을 `false`로 지정하면 됩니다.
+v0.10.0-rc1 버전부터는 패키지가 풀린 폴더를 통해 실행하여도 적용됩니다.
 
 ### window
-*(object)* controls how the main window looks, see [_Window Subfields_](#window-subfields) below.
+*(object)* 윈도우 화면을 제어하는 방법을 정의합니다. [_Window 하위항목_](#window-subfields) 을 참고하세요.
+
 
 ### webkit
-*(object)* controls what features of WebKit should be on/off, see [_WebKit Subfields_](#webkit-subfields) below.
+*(object)* 웹킷 엔진의 기능을 키거나 끄는 방법을 정의합니다. [_WebKit 하위항목_](#webkit-subfields) 을 참고하세요.
 
 ### user-agent
 _since v0.3.7_
 
-*(string)* Override the `User-Agent` header in HTTP requests made from the application.
-The following placeholders are available:
+*(string)* HTTP 요청에 사용하는 `User-Agent` 항목을 지정한 값으로 덮습니다.
+아래 치환자를 사용할 수 있습니다.
 
-* `%name`: replaced by the `name` field in the manifest.
-* `%ver`: replaced by the `version` field in the manifest, if available.
-* `%nwver`: replaced by the version of node-webkit.
-* `%webkit_ver`: replaced by the version of WebKit engine.
-* `%osinfo`: replaced by the OS and CPU information you would see in browser's user agent string.
+* `%name`: 매니페스트 `name` 항목을 나타냅니다.
+* `%ver`: 매니페스트의 가능한 `version` 항목을 나타냅니다.
+* `%nwver`: nw.js 버전을 명시합니다.
+* `%webkit_ver`: 웹킷 엔진 버전을 명시합니다.
+* `%osinfo`: 브라우저의 사용자 에이전트에 나타나는 OS와 CPU 종류를 열거하는 방식과 동일하게 명시합니다.
 
 ### node-remote
 _since v0.3.7_
 
-*(string)* Enable calling Node in remote pages. The value controls for which sites this feature should be turned on. The format is the same with the "proxy bypass rules" of the browser:
+*(string)* 원격상의 페이지에서 node 기능을 허용할 항목을 정의하는 하목입니다. 반드시 해당 항목에 사이트가 포함되어야 해당 페이지 안의 node 기능이 작동됩니다. 이 형식은 "프록시 건너뛰기 규칙" 형식과 동일합니다.
 
-It's a rule set, which rules are separated by `,` or `;`. Each rule can be any of the following:
+이 규칙 세트는 `,` 또는 `;` 문자로 복수를 구분합니다. 아래와 같은 규칙 정의가 가능합니다.
 
 ```CPP
   // (1) [ URL_SCHEME "://" ] HOSTNAME_PATTERN [ ":" <port> ]
   //
-  //   Match all hostnames that match the pattern HOSTNAME_PATTERN.
+  //   HOSTNAME_PATTERN 에 일치하는 모든 호스트 이름.
   //
-  //   Examples:
+  //   예제:
   //     "foobar.com", "*foobar.com", "*.foobar.com", "*foobar.com:99",
   //     "https://x.*.y.com:99"
   //
   // (2) "." HOSTNAME_SUFFIX_PATTERN [ ":" PORT ]
   //
-  //   Match a particular domain suffix.
+  //   도메인 접미사와 매칭되는 항목
   //
   //   Examples:
   //     ".google.com", ".com", "http://.google.com"
