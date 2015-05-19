@@ -102,35 +102,35 @@ _since v0.3.7_
   //
   // (2) "." HOSTNAME_SUFFIX_PATTERN [ ":" PORT ]
   //
-  //   도메인 접미사와 매칭되는 항목
+  //   도메인 접미사와 매칭
   //
   //   Examples:
   //     ".google.com", ".com", "http://.google.com"
   //
   // (3) [ SCHEME "://" ] IP_LITERAL [ ":" PORT ]
   //
-  //   Match URLs which are IP address literals.
+  //   URL 주소에 IP 주소 매칭
   //
-  //   Conceptually this is the similar to (1), but with special cases
-  //   to handle IP literal canonicalization. For example matching
-  //   on "[0:0:0::1]" would be the same as matching on "[::1]" since
-  //   the IPv6 canonicalization is done internally.
+  //   실질적으로 (1)의 방법과 비슷하지만,
+  //   IP 주소 구조를 표준화하여 검사한다는 점에서 다릅니다. 예를 들면,
+  //   "[0:0:0::1]" 이라고 입력 시 IPv6 표준화에 의해
+  //   "[::1]" 이 들어와도 내부적으로 수용해 줍니다.
   //
   //   Examples:
   //     "127.0.1", "[0:0::1]", "[::1]", "http://[::1]:99"
   //
   // (4)  IP_LITERAL "/" PREFIX_LENGHT_IN_BITS
   //
-  //   Match any URL that is to an IP literal that falls between the
-  //   given range. IP range is specified using CIDR notation.
+  //   IP 주소와 지정된 범위를 검사하는 식입니다.
+  //   IP 주소는 CIDR 범위 표준에 의해 검사됩니다.
   //
   //   Examples:
   //     "192.168.1.1/16", "fefe:13::abc/33".
   //
   // (5)  "<local>"
   //
-  //   Match local addresses. The meaning of "<local>" is whether the
-  //   host matches one of: "127.0.0.1", "::1", "localhost".
+  //   내부 주소인지 검사합니다. "<local>" 이라 함은,
+  //   다음과 같은 주소가 모두 매칭됩니다: "127.0.0.1", "::1", "localhost".
 ```
 ### chromium-args
 _since v0.4.0_
