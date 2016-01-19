@@ -135,7 +135,8 @@ _since v0.3.7_
 ### chromium-args
 _since v0.4.0_
 
-*(string)* Specify chromium (content shell) command line arguments. It will be useful if you want to distribute the app with some custom chromium args. For example, if you want to disable the GPU accelerated video display, just add `"chromium-args" : "--disable-accelerated-video"`. If you want to add multiple arguments, separate each two arguments by space. This field can take a number of flags in one argument as well, via enclosing them in single quotation marks.
+*(문자열)* 크로미움(컨텐트 쉘)의 명령 인자를 지정합니다. 
+ Specify chromium (content shell) command line arguments. It will be useful if you want to distribute the app with some custom chromium args. For example, if you want to disable the GPU accelerated video display, just add `"chromium-args" : "--disable-accelerated-video"`. If you want to add multiple arguments, separate each two arguments by space. This field can take a number of flags in one argument as well, via enclosing them in single quotation marks.
 
 A list of Chromium's command line arguments is available at 
 http://peter.sh/experiments/chromium-command-line-switches/
